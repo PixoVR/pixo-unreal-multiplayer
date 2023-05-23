@@ -1,0 +1,53 @@
+// Copyright(c) 2023 PixoVR, LLC. All Rights Reserved.
+
+using UnrealBuildTool;
+using System.IO;
+
+public class PixoVRMultiplayer : ModuleRules
+{
+	public PixoVRMultiplayer(ReadOnlyTargetRules Target) : base(Target)
+    {
+		PublicDefinitions.Add("WITH_PIXOVR_LICENSING=0");
+		PrivateDefinitions.Add("PIXOVRMULTIPLAYER_PACKAGE=1");
+		PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
+
+		PrivateIncludePaths.AddRange(
+			new string[] {
+				"PixoVRMultiplayer/Private"
+			}
+		);
+
+		PublicIncludePaths.AddRange(
+			new string[] {
+				Path.Combine(ModuleDirectory,"Private"),
+				ModuleDirectory
+			}
+		);
+
+		PublicDependencyModuleNames.AddRange(
+			new string[]
+			{
+				"Core",
+				"Http",
+				"Json",
+				"JsonUtilities",
+				"OnlineSubsystemUtils",
+				"Agones"
+				// ... add other public dependencies that you statically link with here ...
+			}
+		);
+
+		PrivateDependencyModuleNames.AddRange(
+			new string[] {
+				"Core",
+				"CoreUObject",
+				"Engine",
+				"Sockets",
+				"Networking",
+				"OnlineSubsystem",
+				"Json",
+				"WebSockets"
+			}
+		);
+	}
+}
