@@ -28,13 +28,6 @@ bool FPVROBeacon::IsListenSocketValid() const
 	return (ListenSocket ? true : false);
 }
 
-/**
- * Initializes the socket
- *
- * @param Port the port to listen on
- *
- * @return true if both socket was created successfully, false otherwise
- */
 bool FPVROBeacon::Init(int32 Port)
 {
 	ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
@@ -76,13 +69,6 @@ bool FPVROBeacon::Init(int32 Port)
 	return bSuccess && ListenSocket;
 }
 
-/**
- * Initializes the socket
- *
- * @param Port the port to listen on
- *
- * @return true if both socket was created successfully, false otherwise
- */
 bool FPVROBeacon::InitHost(int32 Port)
 {
 	ISocketSubsystem* SocketSubsystem = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM);
@@ -184,15 +170,6 @@ bool FPVROBeacon::InitClient(int32 IP, int32 Port, int32 ListenPort)
 	return bSuccess && ListenSocket;
 }
 
-/**
- * Called to poll the socket for pending data. Any data received is placed
- * in the specified packet buffer
- *
- * @param PacketData the buffer to get the socket's packet data
- * @param BufferSize the size of the packet buffer
- *
- * @return the number of bytes read (<= 0 if none or an error)
- */
 int32 FPVROBeacon::ReceivePacket(uint8* PacketData, int32 BufferSize)
 {
 	check(PacketData && BufferSize);
@@ -211,12 +188,6 @@ int32 FPVROBeacon::ReceivePacket(uint8* PacketData, int32 BufferSize)
 	return BytesRead;
 }
 
-/**
- * Uses the cached broadcast address to send packet to a subnet
- *
- * @param Packet the packet to send
- * @param Length the size of the packet to send
- */
 bool FPVROBeacon::BroadcastPacket(uint8* Packet, int32 Length)
 {
 	int32 BytesSent = 0;
@@ -278,12 +249,6 @@ bool FPVROSession::Host(FOnValidQueryPacketDelegate& QueryDelegate, int32 Port)
 	return bSuccess;
 }
 
-/**
- * Creates the LAN beacon for queries/advertising servers
- *
- * @param Nonce unique identifier for this search
- * @param ResponseDelegate delegate to fire when a server response is received
- */
 bool FPVROSession::Search(FNboSerializeToBuffer& Packet, FOnValidResponsePacketDelegate& ResponseDelegate, FOnSearchingTimeoutDelegate& TimeoutDelegate)
 {
 	bool bSuccess = true;
@@ -443,12 +408,6 @@ void FPVROSession::CreateClientQueryPacket(FNboSerializeToBuffer& Packet, uint64
 		<< ClientNonce;
 }
 
-/**
- * Uses the cached broadcast address to send packet to a subnet
- *
- * @param Packet the packet to send
- * @param Length the size of the packet to send
- */
 bool FPVROSession::BroadcastPacket(uint8* Packet, int32 Length)
 {
 	bool bSuccess = false;
@@ -479,15 +438,6 @@ bool FPVROSession::BroadcastPacketFromSocket(uint8* Packet, int32 Length)
 	return bSuccess;
 }
 
-/**
- * Determines if the packet header is valid or not
- *
- * @param Packet the packet data to check
- * @param Length the size of the packet buffer
- * @param ClientNonce the client nonce contained within the packet
- *
- * @return true if the header is valid, false otherwise
- */
 bool FPVROSession::IsValidLanQueryPacket(const uint8* Packet, uint32 Length, uint64& ClientNonce)
 {
 	ClientNonce = 0;
@@ -526,14 +476,6 @@ bool FPVROSession::IsValidLanQueryPacket(const uint8* Packet, uint32 Length, uin
 	return bIsValid;
 }
 
-/**
- * Determines if the packet header is valid or not
- *
- * @param Packet the packet data to check
- * @param Length the size of the packet buffer
- *
- * @return true if the header is valid, false otherwise
- */
 bool FPVROSession::IsValidLanResponsePacket(const uint8* Packet, uint32 Length)
 {
 	bool bIsValid = false;

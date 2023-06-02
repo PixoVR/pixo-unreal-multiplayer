@@ -74,7 +74,9 @@ public:
 	/**
 	* Initializes the socket for the client in online connection
 	*
-	* @param Port the port to listen on
+	* @param IP the address to connect to
+	* @param Port the port to connect to
+	* @param ListenPort the port to listen on
 	*
 	* @return true if both socket was created successfully, false otherwise
 	*/
@@ -126,6 +128,7 @@ protected:
 	 *
 	 * @param Packet the packet data to check
 	 * @param Length the size of the packet buffer
+	 * @param ClientNonce the nonce to check against 
 	 *
 	 * @return true if the header is valid, false otherwise
 	 */
@@ -204,6 +207,7 @@ public:
 	 * Creates the LAN beacon for queries/advertising servers
 	 *
 	 * @param QueryDelegate delegate to fire when a client query is received
+	 * @param Port if -1, use LanAnnouncePort, otherwise use this port
 	 */
 	bool Host(FOnValidQueryPacketDelegate& QueryDelegate, int32 Port = -1);
 
@@ -237,6 +241,12 @@ public:
 	 */
 	bool BroadcastPacket(uint8* Packet, int32 Length);
 
+	/**
+	 * Uses the cached broadcast address to send packet to a subnet
+	 *
+	 * @param Packet the packet to send
+	 * @param Length the size of the packet to send
+	 */
 	bool BroadcastPacketFromSocket(uint8* Packet, int32 Length);
 
 	ELanBeaconState::Type GetBeaconState() const

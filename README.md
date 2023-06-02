@@ -1,8 +1,7 @@
-# pixo-production-template
+# pixo-unreal-multiplayer
 
-This is the base template for PixoVR production repositories in Unreal or Unity.
+This is an Unreal Engine plugin which implements multiplayer for PixoVR projects,
+supporting Unreal Engine version **4.27**.
 
-This readme should be updated with information specific to your repository or project!
-
-Documentation is available at https://docs.pixovr.com for next steps.
+Documentation is available at https://docs.pixovr.com/Multiplayer-Unreal
 
