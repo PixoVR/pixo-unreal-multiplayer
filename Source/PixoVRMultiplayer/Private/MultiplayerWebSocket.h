@@ -7,6 +7,7 @@
 
 enum MultiplayerWebSocketRequestType : uint8_t
 {
+    Invalid,
     MatchMake
 };
 
@@ -47,12 +48,22 @@ private:
 
     void SendData(FString Data);
 
+public:
+    // Bad Closes are when the underlying implementation of WebSockets cause new sockets
+    // to close when a Read or Send occurs. The error code is 1006 and only happens in the editor.
+    bool bShouldRestartOnBadClose;
+    bool bShouldReplayLastRequestOnBadClose;
+
 private:
     TSharedPtr<IWebSocket> WebSocket;
     TArray<MultiplayerRequestData> PendingWebsocketRequests;
+    MultiplayerRequestData LastWebSocketRequest;
 
     FSocketConnected SocketConnectedEvent;
     FSocketConnectFailed SocketConnectFailedEvent;
     FSocketDisconnected SocketDisconnectedEvent;
     FSocketMessageReceived SocketMessageReceivedEvent;
+
+    FString SocketUri;
+    FString SocketProtocol;
 };

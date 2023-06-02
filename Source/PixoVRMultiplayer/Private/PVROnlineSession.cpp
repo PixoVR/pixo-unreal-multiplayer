@@ -65,7 +65,7 @@ FPVROnlineSession::FPVROnlineSession(class FPVROSubsystem* InSubsystem) :
 		void { CancelFindSessions(); }
 	);
 	Subsystem->WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) ->
-		void { CancelFindSessions(); }
+		void { if (StatusCode != 1006) { CancelFindSessions(); } }
 	);
 	Subsystem->WebSocket.OnWebSocketMessageReceived().AddLambda([&](const FString& Message) ->
 		void { HandleMessageReceived(Message); }
@@ -94,15 +94,15 @@ void FPVROnlineSession::HandleMessageReceived(const FString& InJsonMessage)
 			{
 				SessionSearchEndTime = FPlatformTime::Seconds();
 				CheckMatchesFound(JsonMessageObject);
+				ClearSessionSearch();
 			}
 		}
 		else
 		{
 			FString ErrorMessage = JsonMessageObject->GetStringField("message");
 			Log("Websocket error: %s", *ErrorMessage);
+			CancelFindSessions();
 		}
-		//int MyNumberFieldValue = JsonMessageObject->GetNumberField("MyNumberFieldKey");
-		CancelFindSessions();
 	}
 }
 
@@ -602,11 +602,13 @@ bool FPVROnlineSession::FindSessions(int32 SearchingPlayerNum, const TSharedRef<
 	// Don't start another search while one is in progress
 	if (!bIsValidCurrentSearch)
 	{
+		TriggerOnFindSessionsStartDelegates();
 		// Free up previous results
 		SearchSettings->SearchResults.Empty();
 
 		// Copy the search pointer so we can keep it around
 		CurrentSessionSearch = SearchSettings;
+		CurrentSessionSearch->TimeoutInSeconds = 120.f;
 
 		// Remember the time at which we started search, as this will be used for a "good enough" ping estimation
 		SessionSearchStartTime = FPlatformTime::Seconds();
@@ -633,7 +635,7 @@ bool FPVROnlineSession::FindSessions(int32 SearchingPlayerNum, const TSharedRef<
 	}
 	else
 	{
-		Warn("Ignoring game search request while one is pending");
+		Log("Ignoring game search request while one is pending");
 		Return = PVRO_IO_PENDING;
 	}
 
@@ -656,8 +658,10 @@ uint32 FPVROnlineSession::FindInternetSession(const TSharedRef<FOnlineSessionSea
 {
 	uint32 Return = PVRO_IO_PENDING;
 
+	int32 OrgId = -1;
+	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), OrgId);
 	// TODO: Add it to accept search settings
-	if (!Subsystem->FindSessions())
+	if (!Subsystem->FindSessions(OrgId))
 	{
 		Return = PVRO_FAIL;
 	}
@@ -674,18 +678,35 @@ uint32 FPVROnlineSession::FindLANSession(const TSharedRef<FOnlineSessionSearch>&
 	return Return;
 }
 
+bool FPVROnlineSession::ClearSessionSearch(EOnlineAsyncTaskState::Type TaskState)
+{
+	Log("Clearing search search data.");
+	bool bCouldClear = false;
+
+	if (CurrentSessionSearch.IsValid())
+	{
+		// Make sure it's the right type
+		bCouldClear = true;
+		CurrentSessionSearch->SearchState = TaskState;
+		CurrentSessionSearch = nullptr;
+	}
+	else
+	{
+		Warn("No session search to clear.");
+	}
+
+	return bCouldClear;
+}
+
 bool FPVROnlineSession::CancelFindSessions()
 {
+	Log("Canceling session search.");
 	uint32 Return = PVRO_FAIL;
 	if (CurrentSessionSearch.IsValid() && CurrentSessionSearch->SearchState == EOnlineAsyncTaskState::InProgress)
 	{
-		// Make sure it's the right type
-		Return = PVRO_SUCCESS;
-
 		FinalizeLANSearch();
 
-		CurrentSessionSearch->SearchState = EOnlineAsyncTaskState::Failed;
-		CurrentSessionSearch = nullptr;
+		Return = ClearSessionSearch(EOnlineAsyncTaskState::Failed);
 	}
 	else
 	{
@@ -741,9 +762,11 @@ bool FPVROnlineSession::JoinSession(int32 PlayerNum, FName SessionName, const FO
 	Log("Attemping to join session %s.", *DesiredSession.GetSessionIdStr());
 	uint32 Return = PVRO_FAIL;
 	FNamedOnlineSession* Session = GetNamedSession(SessionName);
+
 	// Don't join a session if already in one or hosting one
 	if (Session == nullptr)
 	{
+		TriggerOnJoinSessionStartDelegates();
 		// Create a named session from the search result data
 		Session = AddNamedSession(SessionName, DesiredSession.Session);
 		Session->HostingPlayerNum = PlayerNum;

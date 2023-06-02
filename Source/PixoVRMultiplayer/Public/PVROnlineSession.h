@@ -6,6 +6,7 @@
 #include "UObject/CoreOnline.h"
 #include "Misc/ScopeLock.h"
 #include "OnlineSessionSettings.h"
+#include "OnlineDelegateMacros.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "PVROBeacon.h"
 #include "PVROFindServerTask.h"
@@ -13,6 +14,12 @@
 #include "PVROPackage.h"
 
 class FPVROSubsystem;
+
+DECLARE_MULTICAST_DELEGATE(FOnFindSessionsStart);
+typedef FOnFindSessionsStart::FDelegate FOnFindSessionsStartDelegate;
+
+DECLARE_MULTICAST_DELEGATE(FOnJoinSessionStart);
+typedef FOnJoinSessionStart::FDelegate FOnJoinSessionStartDelegate;
 
 /**
  * Interface definition for the online services session services 
@@ -208,6 +215,8 @@ PACKAGE_SCOPE:
 	 */
 	FString GetCustomDedicatedServerName() const;
 
+	bool ClearSessionSearch(EOnlineAsyncTaskState::Type TaskState = EOnlineAsyncTaskState::Done);
+
 public:
 
 	virtual ~FPVROnlineSession() {}
@@ -323,6 +332,11 @@ public:
 	virtual void UnregisterLocalPlayer(const FUniqueNetId& PlayerId, FName SessionName, const FOnUnregisterLocalPlayerCompleteDelegate& Delegate) override;
 	virtual int32 GetNumSessions() override;
 	virtual void DumpSessionState() override;
+
+public:
+
+	DEFINE_ONLINE_DELEGATE(OnFindSessionsStart);
+	DEFINE_ONLINE_DELEGATE(OnJoinSessionStart);
 };
 
 typedef TSharedPtr<FPVROnlineSession, ESPMode::ThreadSafe> FPVROnlineSessionPtr;
