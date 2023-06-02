@@ -55,6 +55,7 @@ public:
 
 void FPVROMultiplayerModule::StartupModule()
 {
+	Log("Starting up PixoVR Multiplayer Module.");
 	Factory = new FPVROMultiplayerFactory();
 
 	// Create and register our singleton factory with the main online subsystem for easy access
@@ -71,6 +72,21 @@ void FPVROMultiplayerModule::StartupModule()
 	{
 		Log("Agones module was not loading. Loading now.");
 		FModuleManager::Get().LoadModule("Agones");
+	}
+
+	TArray<FName> ExistingOnlineSubsystemModules;
+	FModuleManager::Get().FindModules(TEXT("OnlineSubsystem*"), ExistingOnlineSubsystemModules);
+
+	if (ExistingOnlineSubsystemModules.Num() > 2)
+	{
+		ExistingOnlineSubsystemModules.Remove("OnlineSubsystem");
+		ExistingOnlineSubsystemModules.Remove("OnlineSubsystemUtils");
+		FString OnlineSubsystemModuleString;
+		for (int ModuleIndex = 0; ModuleIndex < ExistingOnlineSubsystemModules.Num(); ModuleIndex++)
+		{
+			OnlineSubsystemModuleString += ExistingOnlineSubsystemModules[ModuleIndex].ToString() + ", ";
+		}
+		Error("There are additional Online Subsystems plugins that are enabled. Disable those plugins before using the PixoVR Multiplayer plugin.\n%s", *OnlineSubsystemModuleString);
 	}
 }
 

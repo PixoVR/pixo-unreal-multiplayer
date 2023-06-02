@@ -272,6 +272,11 @@ bool FPVROSubsystem::Shutdown()
 	{
 		VoiceInterface->Shutdown();
 	}
+
+	if (SessionInterface.IsValid())
+	{
+		SessionInterface->CancelFindSessions();
+	}
 	
 #define DESTRUCT_INTERFACE(Interface) \
 	if (Interface.IsValid()) \
@@ -322,6 +327,23 @@ void FPVROSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
 
 bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId)
 {
+	if (InOrgId >= 0)
+	{
+		UserOrgId = InOrgId;
+	}
+
+	if (InModuleId >= 0)
+	{
+		ModuleId = InModuleId;
+	}
+
+	Log("Finding sessions for Module ID %d with Org ID %d.", UserOrgId, ModuleId);
+	if (UserOrgId < 0 || ModuleId < 0)
+	{
+		Error("Invalid OrgId or ModuleId used when finding a session.");
+		return false;
+	}
+
 #if UE_SERVER
 	return false;
 #else
@@ -333,16 +355,11 @@ bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId)
 
 	if (bCanFindSession)
 	{
-		WebSocket.RequestMatchMake(InOrgId, InModuleId);
+		WebSocket.RequestMatchMake(UserOrgId, ModuleId);
 	}
 
 	return bCanFindSession;
 #endif
-}
-
-bool FPVROSubsystem::FindSessions()
-{
-	return FindSessions(UserOrgId, ModuleId);
 }
 
 #undef Fatal

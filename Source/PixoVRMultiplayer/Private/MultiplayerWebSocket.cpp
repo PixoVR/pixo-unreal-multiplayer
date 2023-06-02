@@ -10,7 +10,9 @@ DEFINE_LOG_CATEGORY_STATIC(LogMultiplayerWebSocket, Log, All);
 #define Error(pmt, ...) UE_LOG(LogMultiplayerWebSocket, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogMultiplayerWebSocket, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-MultiplayerWebSocket::MultiplayerWebSocket()
+MultiplayerWebSocket::MultiplayerWebSocket() : 
+    bShouldRestartOnBadClose(true),
+    bShouldReplayLastRequestOnBadClose(true)
 {
 
 }
@@ -42,6 +44,9 @@ bool MultiplayerWebSocket::AttemptConnect(FString Uri, FString Protocol)
     Log("Connecting to websocket at %s", *Uri);
     if (WebSocket.IsValid() && WebSocket->IsConnected())
         return false;
+
+    SocketUri = Uri;
+    SocketProtocol = Protocol;
 
     PendingWebsocketRequests.Empty();
 
@@ -108,11 +113,21 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, FString U
         Log("Socket closed with status %d, for reason %s", StatusCode, *Reason);
         CleanUpRequests();
         SocketDisconnectedEvent.Broadcast(StatusCode, Reason, bWasClean);
+        // Bad close caused by underlying WebSocket implementation. Only happens in the editor.
+        if (StatusCode == 1006 && bShouldRestartOnBadClose)
+        {
+            AttemptConnect(SocketUri, SocketProtocol);
+            if (bShouldReplayLastRequestOnBadClose && LastWebSocketRequest.RequestType != MultiplayerWebSocketRequestType::Invalid)
+            {
+                PendingWebsocketRequests.Add(LastWebSocketRequest);
+            }
+        }
     });
 
     Socket->OnMessage().AddLambda([&](const FString& Message) -> void {
         Log("Socket received message %s", *Message);
         SocketMessageReceivedEvent.Broadcast(Message);
+        LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
     });
 
     Socket->OnRawMessage().AddLambda([&](const void* Data, SIZE_T Size, SIZE_T BytesRemaining) -> void {
@@ -142,6 +157,8 @@ void MultiplayerWebSocket::ProcessNextRequest()
         default:
             Error("Invalid request type submitted of type %d", NextRequest.RequestType);
         }
+
+        LastWebSocketRequest = NextRequest;
     }
 }
 

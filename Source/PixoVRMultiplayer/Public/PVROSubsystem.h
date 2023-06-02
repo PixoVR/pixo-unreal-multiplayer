@@ -74,7 +74,7 @@ PACKAGE_SCOPE:
 		FOnlineSubsystemImpl(PVR_MP_SUBSYSTEM, InInstanceName),
 		MultiplayerURL(TEXT("127.0.0.1")),
 		UserName(TEXT("PixoVR_Player")),
-		UserOrgId(20),
+		UserOrgId(-1),
 		ModuleId(-1),
 		ModuleVersion("1.23.45"),
 		SessionInterface(nullptr),
@@ -126,9 +126,7 @@ public:
 	
 	bool ConnectWebsocket();
 
-	bool FindSessions(int InOrgId, int InModuleId);
-
-	bool FindSessions();
+	bool FindSessions(int InOrgId = -1, int InModuleId = -1);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;
