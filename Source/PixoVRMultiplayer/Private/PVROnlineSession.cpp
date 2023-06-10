@@ -489,29 +489,13 @@ bool FPVROnlineSession::DestroySession(FName SessionName, const FOnDestroySessio
 	{
 		if (Session->SessionState != EOnlineSessionState::Destroying)
 		{
-			if (!Session->SessionSettings.bIsLANMatch)
+			if (Session->SessionState == EOnlineSessionState::InProgress)
 			{
-				if (Session->SessionState == EOnlineSessionState::InProgress)
-				{
-					// Enqueue all the end session tasks first
-					EndInternetSession(Session);
-				}
-
-				if (Session->SessionSettings.bUsesPresence)
-				{
-					//Result = DestroyLobbySession(Session, CompletionDelegate);
-				}
-				else
-				{
-					Result = DestroyInternetSession(Session, CompletionDelegate);
-				}
+				// Enqueue all the end session tasks first
+				EndInternetSession(Session);
 			}
-			else
-			{
-				LANSessionManager.StopLANSession();
 
-				Result = PVRO_SUCCESS;
-			}
+			Result = DestroyInternetSession(Session, CompletionDelegate);
 
 			if (Result != PVRO_IO_PENDING)
 			{
@@ -523,15 +507,21 @@ bool FPVROnlineSession::DestroySession(FName SessionName, const FOnDestroySessio
 		}
 		else
 		{
-			// Purposefully skip the delegate call as one should already be in flight
 			Warn("Already in process of destroying session (%s).", *SessionName.ToString());
 		}
 	}
 	else
 	{
-		Warn("Can't destroy a null online session (%s).", *SessionName.ToString());
-		CompletionDelegate.ExecuteIfBound(SessionName, false);
-		TriggerOnDestroySessionCompleteDelegates(SessionName, false);
+		if (Sessions.Num() > 0)
+		{
+			Warn("Can't destroy an online session that doesn't exist (%s).", *SessionName.ToString());
+			CompletionDelegate.ExecuteIfBound(SessionName, false);
+			TriggerOnDestroySessionCompleteDelegates(SessionName, false);
+		}
+		else
+		{
+			Error("There are no sessions to destroy.\nCheck against the Session Interface's Sessions before calling delete.\nWill not trigger OnDestroySession.");
+		}
 	}
 
 	return Result == PVRO_SUCCESS || Result == PVRO_IO_PENDING;
@@ -680,7 +670,7 @@ uint32 FPVROnlineSession::FindLANSession(const TSharedRef<FOnlineSessionSearch>&
 
 bool FPVROnlineSession::ClearSessionSearch(EOnlineAsyncTaskState::Type TaskState)
 {
-	Log("Clearing search search data.");
+	Log("Clearing session search data.");
 	bool bCouldClear = false;
 
 	if (CurrentSessionSearch.IsValid())
