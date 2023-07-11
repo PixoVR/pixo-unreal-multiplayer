@@ -190,6 +190,21 @@ void UMultiplayerManagerComponent::SetModuleInfo(int InModuleId, FString InModul
 	}
 }
 
+bool UMultiplayerManagerComponent::FindSessions(int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
+{
+	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+	{
+		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
+		if (PVROSubsystem)
+		{
+			return PVROSubsystem->FindSessions(InOrgId, InModuleId, InUserName, InModuleVersion);
+		}
+	}
+
+	Warn("No suitable Online Subsystem is available.");
+	return false;
+}
+
 #undef Log
 #undef Warn
 #undef Error

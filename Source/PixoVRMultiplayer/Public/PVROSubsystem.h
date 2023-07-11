@@ -126,7 +126,13 @@ public:
 	
 	bool ConnectWebsocket();
 
-	bool FindSessions(int InOrgId = -1, int InModuleId = -1);
+	bool FindSessions(int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
+
+private:
+
+	bool TryLoadConfig();
+
+	bool SaveConfig();
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;
