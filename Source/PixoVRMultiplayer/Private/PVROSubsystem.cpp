@@ -179,6 +179,61 @@ bool FPVROSubsystem::Tick(float DeltaTime)
 	return true;
 }
 
+bool FPVROSubsystem::TryLoadConfig()
+{
+	bool bCouldLoad = false;
+	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
+	Log("Trying to parse subsystem file: %s", *SubsystemFilePath);
+	IPlatformFile& FileManager = FPlatformFileManager::Get().GetPlatformFile();
+	if (FileManager.FileExists(*SubsystemFilePath))
+	{
+		FString SubsystemConfigContent;
+		if (FFileHelper::LoadFileToString(SubsystemConfigContent, *SubsystemFilePath))
+		{
+			Log("Successfully loaded file.");
+			if (!SubsystemConfigContent.IsEmpty())
+			{
+				FString Key, Value;
+				SubsystemConfigContent.Split(TEXT("="), &Key, &Value);
+				if (Key.Compare("url", ESearchCase::Type::IgnoreCase))
+				{
+					Log("Found the url, loading value for url.");
+					MultiplayerURL = Value;
+
+					MultiplayerURL.RemoveFromStart(TEXT("wss://"));
+					MultiplayerURL.RemoveFromStart(TEXT("https://"));
+					MultiplayerURL.RemoveFromEnd(TEXT("/"));
+
+					MultiplayerURL = "wss://" + MultiplayerURL;
+					bCouldLoad = true;
+				}
+			}
+		}
+	}
+	else
+	{
+		Log("No multiplayer subsystem config file exists at %s.", *SubsystemFilePath);
+	}
+
+	return bCouldLoad;
+}
+
+bool FPVROSubsystem::SaveConfig()
+{
+	bool bCouldSave = true;
+	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
+	
+	FString ConfigContent = "url=" + MultiplayerURL;
+
+	if (!FFileHelper::SaveStringToFile(ConfigContent, *SubsystemFilePath))
+	{
+		bCouldSave = false;
+		Warn("Failed to save file %s", *SubsystemFilePath);
+	}
+
+	return bCouldSave;
+}
+
 bool FPVROSubsystem::Init()
 {
 	const bool bPixoVRInit = true;
@@ -186,18 +241,29 @@ bool FPVROSubsystem::Init()
 	Log("Initializing the PVROSubsystem!");
 	if (bPixoVRInit)
 	{
-		if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
+		FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
+		IPlatformFile& FileManager = FPlatformFileManager::Get().GetPlatformFile();
+		if (!TryLoadConfig())
 		{
-			if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
+			Log("Config failed to load, defaulting to variables in config.");
+			if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
 			{
-				UE_LOG_ONLINE(Warning, TEXT("Failed to get the Server URI, falling back to 127.0.0.1."));
-				MultiplayerURL = "127.0.0.1";
+				if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
+				{
+					UE_LOG_ONLINE(Warning, TEXT("Failed to get the Server URI, falling back to 127.0.0.1."));
+					MultiplayerURL = "127.0.0.1";
+				}
 			}
 
-			MultiplayerURL.RemoveFromStart(TEXT("https://"));
-			MultiplayerURL.RemoveFromEnd(TEXT("/"));
+			if (!MultiplayerURL.IsEmpty())
+			{
+				MultiplayerURL.RemoveFromStart(TEXT("https://"));
+				MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
-			MultiplayerURL = "wss://match." + MultiplayerURL + "/matchmake";
+				MultiplayerURL = "wss://" + MultiplayerURL;
+
+				SaveConfig();
+			}
 		}
 
 		if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
@@ -325,7 +391,7 @@ void FPVROSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
 	ModuleVersion = InModuleVersion;
 }
 
-bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId)
+bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
 {
 	if (InOrgId >= 0)
 	{
@@ -335,6 +401,16 @@ bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId)
 	if (InModuleId >= 0)
 	{
 		ModuleId = InModuleId;
+	}
+
+	if (!InUserName.IsEmpty())
+	{
+		UserName = InUserName;
+	}
+
+	if (!InModuleVersion.IsEmpty())
+	{
+		ModuleVersion = InModuleVersion;
 	}
 
 	Log("Finding sessions for Module ID %d with Org ID %d.", UserOrgId, ModuleId);
