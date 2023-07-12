@@ -8,5 +8,6 @@ supporting Unreal Engine version **4.27**.
 \todo Add a link to the demo project, provided in another repository.
 
  - \subpage getting_started
-
+ - \subpage match_making
+ - \subpage local_server_testing
 
