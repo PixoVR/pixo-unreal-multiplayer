@@ -13,7 +13,6 @@ class PIXOVRMULTIPLAYER_API UMultiplayerManagerComponent : public UActorComponen
 {
 	GENERATED_BODY()
 
-
 public:	
 	// Sets default values for this component's properties
 	UMultiplayerManagerComponent();
@@ -46,7 +45,7 @@ public:
 	void SetModuleInfo(int InModuleId, FString InModuleVersion);
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
-	bool FindSessions(int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
+	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
 
 	UFUNCTION(Category = "Multiplayer | Manager")
 	void OnSetLabelSuccess(const FEmptyResponse& Response);

@@ -598,20 +598,16 @@ bool FPVROnlineSession::FindSessions(int32 SearchingPlayerNum, const TSharedRef<
 
 		// Copy the search pointer so we can keep it around
 		CurrentSessionSearch = SearchSettings;
-		CurrentSessionSearch->TimeoutInSeconds = 120.f;
+		if (CurrentSessionSearch->TimeoutInSeconds < 120.f)
+		{
+			CurrentSessionSearch->TimeoutInSeconds = 120.f;
+		}
 
 		// Remember the time at which we started search, as this will be used for a "good enough" ping estimation
 		SessionSearchStartTime = FPlatformTime::Seconds();
 
-		// Check if we are looking for a LAN Sessions.
-		if (SearchSettings->bIsLanQuery)
-		{
-			Return = FindLANSession(SearchSettings);
-		}
-		else
-		{
-			Return = FindInternetSession(SearchSettings);
-		}
+		// LAN works the same as an Internet session in this case.
+		Return = FindInternetSession(SearchSettings);
 
 		if (Return == PVRO_IO_PENDING)
 		{
@@ -648,10 +644,14 @@ uint32 FPVROnlineSession::FindInternetSession(const TSharedRef<FOnlineSessionSea
 {
 	uint32 Return = PVRO_IO_PENDING;
 
-	int32 OrgId = -1;
+	int32 OrgId = -1, ModuleId = -1;
+	FString ModuleVersion, UserName;
 	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), OrgId);
+	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("ModuleID")), ModuleId);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ModuleVersion")), ModuleVersion);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserName")), UserName);
 	// TODO: Add it to accept search settings
-	if (!Subsystem->FindSessions(OrgId))
+	if (!Subsystem->FindSessions(OrgId, ModuleId, UserName, ModuleVersion))
 	{
 		Return = PVRO_FAIL;
 	}
