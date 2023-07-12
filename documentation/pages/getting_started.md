@@ -51,4 +51,5 @@ ServerURI="wss://match.apex.stage.pixovr.com/matchmake"
 
 ### Local Server Testing
 
-This section is currently under development.
+For testing your game server, you will need to be able to run Golang programs. The installer can be found [here](https://go.dev/doc/install).
+After you've installed that, refer to the \subpage local_server_testing page.
