@@ -190,14 +190,29 @@ void UMultiplayerManagerComponent::SetModuleInfo(int InModuleId, FString InModul
 	}
 }
 
-bool UMultiplayerManagerComponent::FindSessions(int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
+bool UMultiplayerManagerComponent::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
 {
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+	UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+
+	if (GameInstance)
 	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
+		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
 		{
-			return PVROSubsystem->FindSessions(InOrgId, InModuleId, InUserName, InModuleVersion);
+			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
+			if (Session.IsValid())
+			{
+				TSharedPtr<FOnlineSessionSearch> SearchSettings = MakeShareable(new FOnlineSessionSearch());
+				SearchSettings->QuerySettings.Set(FName(TEXT("OrgID")), InOrgId, EOnlineComparisonOp::Equals);
+				SearchSettings->QuerySettings.Set(FName(TEXT("ModuleID")), InModuleId, EOnlineComparisonOp::Equals);
+				SearchSettings->QuerySettings.Set(FName(TEXT("UserName")), InUserName, EOnlineComparisonOp::Equals);
+				SearchSettings->QuerySettings.Set(FName(TEXT("ModuleVersion")), InModuleVersion, EOnlineComparisonOp::Equals);
+				SearchSettings->TimeoutInSeconds = InTimeoutInSeconds;
+
+				TSharedRef<FOnlineSessionSearch> SearchSettingsRef = SearchSettings.ToSharedRef();
+
+				ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
+				Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), SearchSettingsRef);
+			}
 		}
 	}
 
