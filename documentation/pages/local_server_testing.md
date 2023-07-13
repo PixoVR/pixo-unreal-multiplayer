@@ -13,7 +13,7 @@ You will also want to follow these steps in the following order.
 
 #### Matchmaking Simulator
 
-With local testing, we simply simulate the matchmaking process with an intermediate application. You can find the repository for it [here](https://github.com/PixoVR/multiplayer-gameservers/).
+With local testing, we simply simulate the matchmaking process with an intermediate application. You can find the repository for it [here](https://github.com/PixoVR/mock-matchmaking/).
 You will need to be able to run a Golang program. The installer can be found [here](https://go.dev/doc/install).
 
 Once you've cloned the repository and installed Golang, you need to configure the yaml file, found in `<multiplayer-gameservers-repo-location>\local-matchmake\`
