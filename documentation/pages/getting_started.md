@@ -12,7 +12,7 @@ Besides the [Pixo Unreal Multiplayer Plugin](https://github.com/PixoVR/pixo-unre
 
 For local testing, you will also need to download the appropriate version of the [Agones Sidecar](https://github.com/googleforgames/agones/releases/download/v1.32.0/agonessdk-server-1.32.0.zip) that isn't dependant on Kubernetes.
 
-Once you've added `Agones` and the Pixo Unreal Multiplayer Plugin (`pixo-unreal-multiplayer`) to your project, you can continue on to configuring your project.
+Once you've added `Agones` and the `Pixo Unreal Multiplayer Plugin` to your project, you can continue on to configuring your project.
 
 ### Important Note
 
