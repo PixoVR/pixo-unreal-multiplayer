@@ -64,14 +64,26 @@ void FPVROMultiplayerModule::StartupModule()
 
 	if (!FModuleManager::Get().IsModuleLoaded("WebSockets"))
 	{
-		Log("WebSockets module was not loading. Loading now.");
+		Log("WebSockets module was not loaded. Loading now.");
 		FModuleManager::Get().LoadModule("WebSockets");
 	}
 
 	if (!FModuleManager::Get().IsModuleLoaded("Agones"))
 	{
-		Log("Agones module was not loading. Loading now.");
+		Log("Agones module was not loaded. Loading now.");
 		FModuleManager::Get().LoadModule("Agones");
+	}
+
+	if (!FModuleManager::Get().IsModuleLoaded("OnlineSubsystem"))
+	{
+		Log("OnlineSubsystem module was not loaded. Loading now.");
+		FModuleManager::Get().LoadModule("OnlineSubsystem");
+	}
+
+	if (!FModuleManager::Get().IsModuleLoaded("OnlineSubsystemUtils"))
+	{
+		Log("OnlineSubsystemUtils module was not loaded. Loading now.");
+		FModuleManager::Get().LoadModule("OnlineSubsystemUtils");
 	}
 
 	TArray<FName> ExistingOnlineSubsystemModules;
