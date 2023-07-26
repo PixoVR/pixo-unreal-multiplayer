@@ -6,7 +6,7 @@ The Pixo Unreal Multiplayer Plugin is a plugin containing a online subsystem des
 It utilizes [Agones](https://agones.dev/site/) and [OpenMatch](https://open-match.dev/site/) to dynamically create servers on an 
 as-needed basis and match users based on organization and module.
 
-\subsection Setup
+## Setup
 
 Besides the [Pixo Unreal Multiplayer Plugin](https://github.com/PixoVR/pixo-unreal-multiplayer), you will also need to include the [Agones Unreal Plugin](https://github.com/PixoVR/agones-unreal). We're currently using Agones release 1.32.
 
@@ -52,4 +52,4 @@ ServerURI="wss://match.apex.stage.pixovr.com/matchmake"
 ### Local Server Testing
 
 For testing your game server, you will need to be able to run Golang programs. The installer can be found [here](https://go.dev/doc/install).
-After you've installed that, refer to the \subpage local_server_testing page.
+After you've installed that, refer to the \ref local_server_testing page.

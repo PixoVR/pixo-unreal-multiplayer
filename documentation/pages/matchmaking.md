@@ -1,6 +1,6 @@
 \page match_making Matchmaking and Connecting Users
 
-\section Matchmaking and Connecting Users
+\section matchmakingandconnecting Matchmaking and Connecting Users
 
 Setting up a server and matchmaking a user is quite simple. All of the functionality is kept in UMultiplayerManagerComponent.
 
