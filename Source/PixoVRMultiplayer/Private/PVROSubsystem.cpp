@@ -252,9 +252,10 @@ bool FPVROSubsystem::Init()
 		if (!TryLoadConfig())
 		{
 			Log("Config failed to load, defaulting to variables in config.");
-			if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
+			if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
 			{
-				if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
+				Log("Could not find configuration value in the game ini, checking engine ini as a back up.");
+				if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
 				{
 					Warn("Failed to get the Server URI, falling back to 127.0.0.1.");
 					MultiplayerURL = "127.0.0.1";
