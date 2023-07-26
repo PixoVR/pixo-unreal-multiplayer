@@ -18,7 +18,7 @@
 		{
 			"Name": "PixoVRMultiplayer",
 			"Type": "Runtime",
-			"LoadingPhase": "PostConfigInit",
+			"LoadingPhase": "Default",
 			"WhitelistPlatforms": [
 				"Win64",
 				"Mac",
