@@ -220,6 +220,7 @@ bool UMultiplayerManagerComponent::FindSessions(float InTimeoutInSeconds, int In
 	return false;
 }
 
+#undef Verbose
 #undef Log
 #undef Warn
 #undef Error

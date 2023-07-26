@@ -11,6 +11,7 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 
+#define Verbose(pmt, ...) UE_LOG(LogPVROSubSystem, Verbose, TEXT(pmt), ##__VA_ARGS__)
 #define Log(pmt, ...) UE_LOG(LogPVROSubSystem, Log, TEXT(pmt), ##__VA_ARGS__)
 #define Warn(pmt, ...) UE_LOG(LogPVROSubSystem, Warning, TEXT(pmt), ##__VA_ARGS__)
 #define Error(pmt, ...) UE_LOG(LogPVROSubSystem, Error, TEXT(pmt), ##__VA_ARGS__)
@@ -179,6 +180,14 @@ bool FPVROSubsystem::Tick(float DeltaTime)
 	return true;
 }
 
+#ifdef UE_EDITOR
+void static PrintToScreen(int32 Key, float Time, FColor MessageColor, FString Message)
+{
+	if (GEngine)
+		GEngine->AddOnScreenDebugMessage(Key, Time, MessageColor, Message);
+}
+#endif
+
 bool FPVROSubsystem::TryLoadConfig()
 {
 	bool bCouldLoad = false;
@@ -195,16 +204,13 @@ bool FPVROSubsystem::TryLoadConfig()
 			{
 				FString Key, Value;
 				SubsystemConfigContent.Split(TEXT("="), &Key, &Value);
-				if (Key.Compare("url", ESearchCase::Type::IgnoreCase))
+				if (!Key.Compare("url", ESearchCase::Type::IgnoreCase))
 				{
-					Log("Found the url, loading value for url.");
+					Log("Found the url, loading value as %s.", *Value);
 					MultiplayerURL = Value;
-
-					MultiplayerURL.RemoveFromStart(TEXT("wss://"));
-					MultiplayerURL.RemoveFromStart(TEXT("https://"));
 					MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
-					MultiplayerURL = "wss://" + MultiplayerURL;
+					MultiplayerURL = MultiplayerURL;
 					bCouldLoad = true;
 				}
 			}
@@ -250,18 +256,27 @@ bool FPVROSubsystem::Init()
 			{
 				if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ServerURI"), MultiplayerURL, GEngineIni))
 				{
-					UE_LOG_ONLINE(Warning, TEXT("Failed to get the Server URI, falling back to 127.0.0.1."));
+					Warn("Failed to get the Server URI, falling back to 127.0.0.1.");
 					MultiplayerURL = "127.0.0.1";
 				}
 			}
 
+			Warn("Multiplayer url is %s.", *MultiplayerURL);
+
 			if (!MultiplayerURL.IsEmpty())
 			{
+				FString ConnectionString = "wss://";
+				if (MultiplayerURL.Contains(TEXT("ws://")))
+				{
+					ConnectionString = "ws://";
+					Warn("This looks to be a normal web socket. Make sure you use this only for testing.");
+				}
+
+				MultiplayerURL.RemoveFromStart(ConnectionString);
 				MultiplayerURL.RemoveFromStart(TEXT("https://"));
 				MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
-				MultiplayerURL = "wss://" + MultiplayerURL;
-
+				MultiplayerURL = ConnectionString + MultiplayerURL;
 				SaveConfig();
 			}
 		}
@@ -279,13 +294,13 @@ bool FPVROSubsystem::Init()
 
 		FPVROAsyncTaskManager::ServerURL = MultiplayerURL;
 		FPVROAsyncTaskManager::ServerVersion = ModuleVersion;
-		UE_LOG_ONLINE(Log, TEXT("Server URL is %s"), *MultiplayerURL);
+		Log("Server URL is %s", *MultiplayerURL);
 		
 		TaskThreadManager = new FPVROAsyncTaskManager(this);
 		check(TaskThreadManager);
 		TaskThread = FRunnableThread::Create(TaskThreadManager, *FString::Printf(TEXT("Task Manager %s(%d)"), *InstanceName.ToString(), TaskCounter.Increment()), 128 * 1024, TPri_Normal);
 		check(TaskThread);
-		UE_LOG_ONLINE(Verbose, TEXT("Created thread (ID:%d)."), TaskThread->GetThreadID());
+		Verbose("Created thread (ID:%d).", TaskThread->GetThreadID());
 
  		SessionInterface = MakeShareable(new FPVROnlineSession(this));
 		IdentityInterface = MakeShareable(new FPVROIdentity(this));
@@ -311,6 +326,7 @@ bool FPVROSubsystem::ConnectWebsocket()
 #if UE_SERVER
 	return false;
 #else
+	Warn("Multiplayer url is %s.", *MultiplayerURL);
 	return WebSocket.AttemptConnect(MultiplayerURL);
 #endif
 }
@@ -442,3 +458,4 @@ bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId, FString InUserNam
 #undef Error
 #undef Warn
 #undef Log
+#undef Verbose
