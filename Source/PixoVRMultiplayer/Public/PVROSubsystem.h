@@ -132,6 +132,8 @@ private:
 
 	bool TryLoadConfig();
 
+	bool ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues);
+
 	bool SaveConfig();
 };
 
