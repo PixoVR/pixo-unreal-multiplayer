@@ -209,7 +209,7 @@ TSharedPtr<FUserOnlineAccount> FPVROIdentity::GetUserAccount(const FUniqueNetId&
 {
 	TSharedPtr<FUserOnlineAccount> Result;
 
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 	FUniqueNetIdPixoVR StringUserId = FUniqueNetIdPixoVR::Cast(UserId);
 #else
 	FUniqueNetIdPixoVR StringUserId(UserId);
@@ -250,7 +250,7 @@ FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(uint8* Bytes, int32 Size)
 	if (Bytes != nullptr && Size > 0)
 	{
 		FString StrId(Size, (TCHAR*)Bytes);
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 		return FUniqueNetIdPixoVR::Create(StrId);
 #else
 		return MakeShareable(new FUniqueNetIdPixoVR(StrId));
@@ -262,7 +262,7 @@ FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(uint8* Bytes, int32 Size)
 
 FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(const FString& Str)
 {
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 	return FUniqueNetIdPixoVR::Create(Str);
 #else
 	return MakeShareable(new FUniqueNetIdPixoVR(Str));

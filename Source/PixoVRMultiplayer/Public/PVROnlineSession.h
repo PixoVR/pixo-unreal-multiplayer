@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 #include "Online/CoreOnline.h"
 #else
 #include "UObject/CoreOnline.h"

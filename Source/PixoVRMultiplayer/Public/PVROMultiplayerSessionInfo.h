@@ -16,7 +16,7 @@ class FPVROSubsystem;
 // from OnlineSubsystemTypes.h
 TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdPixoVR, PVR_MP_SUBSYSTEM);
 
-#if UNREAL_MAJOR_VERSION < 5
+#if ENGINE_MAJOR_VERSION < 5
 typedef TSharedPtr<const FUniqueNetId> FUniqueNetIdPtr;
 typedef TSharedPtr<const FUniqueNetIdPixoVR> FUniqueNetIdPixoVRPtr;
 #endif
@@ -40,7 +40,7 @@ class FPVROSessionInfo : public FOnlineSessionInfo
 {
 protected:
 
-#if UNREAL_MAJOR_VERSION == 4
+#if ENGINE_MAJOR_VERSION == 4
 	/** Hidden on purpose */
 	FPVROSessionInfo(const FPVROSessionInfo& Src)
 	{

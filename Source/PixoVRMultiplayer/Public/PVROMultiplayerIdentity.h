@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 #include "Online/CoreOnline.h"
 #else
 #include "UObject/CoreOnline.h"
@@ -33,7 +33,7 @@ public:
 	// FPVROUserAccount
 
 	FPVROUserAccount(const FString& InUserId = TEXT(""))
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
  		:	UserIdPtr(FUniqueNetIdPixoVR::Create(InUserId)),
 #else
 		:	UserIdPtr(new FUniqueNetIdPixoVR(InUserId)),

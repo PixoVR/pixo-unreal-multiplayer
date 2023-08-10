@@ -1325,7 +1325,7 @@ bool FPVROnlineSession::IsHost(const FNamedOnlineSession& Session) const
 
 TSharedPtr<const FUniqueNetId> FPVROnlineSession::CreateSessionIdFromString(const FString& SessionIdStr)
 {
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 	FUniqueNetIdPixoVRRef SessionId;
 	if (!SessionIdStr.IsEmpty())
 	{

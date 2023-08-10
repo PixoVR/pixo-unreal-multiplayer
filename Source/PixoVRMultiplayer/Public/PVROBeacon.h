@@ -6,7 +6,7 @@
 #include "OnlineSubsystemTypes.h"
 #include "OnlineDelegateMacros.h"
 #include "Misc/ConfigCacheIni.h"
-#if UNREAL_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5
 #include "Online/LANBeacon.h"
 #endif
 
