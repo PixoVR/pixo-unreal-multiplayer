@@ -6,7 +6,11 @@
 #include "OnlineSubsystem.h"
 #include "SocketSubsystem.h"
 #include "Sockets.h"
+#if ENGINE_MAJOR_VERSION >= 5
 #include "Online/NboSerializer.h"
+#else
+#include "NboSerializer.h"
+#endif
 
 /** Sets the broadcast address for this object */
 FPVROBeacon::FPVROBeacon(void) 
@@ -282,8 +286,11 @@ bool FPVROSession::Search(FNboSerializeToBuffer& Packet, FOnValidResponsePacketD
 	// If we have a socket and a nonce, broadcast a discovery packet
 	if (LanBeacon && bSuccess)
 	{
-		// Now kick off our broadcast which hosts will respond to
+#if ENGINE_MAJOR_VERSION >= 5
 		if (LanBeacon->BroadcastPacket(Packet.GetRawBuffer(0), Packet.GetByteCount()))
+#else
+		if (LanBeacon->BroadcastPacket(Packet, Packet.GetByteCount()))
+#endif
 		{
 			UE_LOG_ONLINE(Verbose, TEXT("Sent query packet..."));
 			// We need to poll for the return packets

@@ -35,7 +35,6 @@ public class PixoVRMultiplayer : ModuleRules
 				"HTTP",
 				"Json",
 				"JsonUtilities",
-				"OnlineBase",
 				"OnlineSubsystemUtils",
 				"Agones"
 				// ... add other public dependencies that you statically link with here ...

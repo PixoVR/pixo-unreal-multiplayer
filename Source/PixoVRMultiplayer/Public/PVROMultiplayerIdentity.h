@@ -3,7 +3,11 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#if UNREAL_MAJOR_VERSION >= 5
 #include "Online/CoreOnline.h"
+#else
+#include "UObject/CoreOnline.h"
+#endif
 #include "PVROMultiplayerSessionInfo.h"
 #include "Interfaces/OnlineIdentityInterface.h"
 
@@ -29,7 +33,11 @@ public:
 	// FPVROUserAccount
 
 	FPVROUserAccount(const FString& InUserId = TEXT(""))
-		:	UserIdPtr(FUniqueNetIdPixoVR::Create(InUserId)),
+#if UNREAL_MAJOR_VERSION >= 5
+ 		:	UserIdPtr(FUniqueNetIdPixoVR::Create(InUserId)),
+#else
+		:	UserIdPtr(new FUniqueNetIdPixoVR(InUserId)),
+#endif
 			UserName(TEXT("PVRODisplayName"))
 	{ }
 

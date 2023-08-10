@@ -112,7 +112,7 @@ bool FPVROIdentity::Login(int32 LocalUserNum, const FOnlineAccountCredentials& A
 			UserAccounts.Add(*NewUserIdRef, UserAccountPtr.ToSharedRef());
 #else
 			FUniqueNetIdPixoVR NewUserId(RandomUserId);
-			UserAccounts.Add(NewUserIdRef, UserAccountPtr.ToSharedRef());
+			UserAccounts.Add(NewUserId, UserAccountPtr.ToSharedRef());
 #endif
 			// keep track of user ids for local users
 			UserIds.Add(LocalUserNum, UserAccountPtr->GetUserId());
@@ -209,7 +209,11 @@ TSharedPtr<FUserOnlineAccount> FPVROIdentity::GetUserAccount(const FUniqueNetId&
 {
 	TSharedPtr<FUserOnlineAccount> Result;
 
+#if UNREAL_MAJOR_VERSION >= 5
 	FUniqueNetIdPixoVR StringUserId = FUniqueNetIdPixoVR::Cast(UserId);
+#else
+	FUniqueNetIdPixoVR StringUserId(UserId);
+#endif
 	const TSharedRef<FPVROUserAccount>* FoundUserAccount = UserAccounts.Find(StringUserId);
 	if (FoundUserAccount != nullptr)
 	{
@@ -246,14 +250,23 @@ FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(uint8* Bytes, int32 Size)
 	if (Bytes != nullptr && Size > 0)
 	{
 		FString StrId(Size, (TCHAR*)Bytes);
+#if UNREAL_MAJOR_VERSION >= 5
 		return FUniqueNetIdPixoVR::Create(StrId);
+#else
+		return MakeShareable(new FUniqueNetIdPixoVR(StrId));
+#endif
+
 	}
 	return nullptr;
 }
 
 FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(const FString& Str)
 {
+#if UNREAL_MAJOR_VERSION >= 5
 	return FUniqueNetIdPixoVR::Create(Str);
+#else
+	return MakeShareable(new FUniqueNetIdPixoVR(Str));
+#endif
 }
 
 ELoginStatus::Type FPVROIdentity::GetLoginStatus(int32 LocalUserNum) const
