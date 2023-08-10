@@ -2,6 +2,8 @@
 
 using UnrealBuildTool;
 using System.IO;
+using System.Diagnostics;
+using System;
 
 public class PixoVRMultiplayer : ModuleRules
 {
@@ -24,13 +26,16 @@ public class PixoVRMultiplayer : ModuleRules
 			}
 		);
 
-		PublicDependencyModuleNames.AddRange(
+		Console.WriteLine(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
+
+        PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
 				"Core",
-				"Http",
+				"HTTP",
 				"Json",
 				"JsonUtilities",
+				"OnlineBase",
 				"OnlineSubsystemUtils",
 				"Agones"
 				// ... add other public dependencies that you statically link with here ...
@@ -49,5 +54,15 @@ public class PixoVRMultiplayer : ModuleRules
 				"WebSockets"
 			}
 		);
-	}
+
+        if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
+        {
+            PublicDependencyModuleNames.AddRange(
+                new string[]
+                {
+                    "OnlineBase",
+                }
+            );
+        }
+    }
 }

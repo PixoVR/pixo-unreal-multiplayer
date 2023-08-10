@@ -94,10 +94,12 @@ IOnlineTitleFilePtr FPVROSubsystem::GetTitleFileInterface() const
 	return nullptr;
 }
 
+#if ENGINE_MAJOR_VERSION == 4
 IOnlineStorePtr FPVROSubsystem::GetStoreInterface() const
 {
 	return nullptr;
 }
+#endif
 
 IOnlineEventsPtr FPVROSubsystem::GetEventsInterface() const
 {

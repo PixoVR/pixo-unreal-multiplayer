@@ -99,18 +99,21 @@ bool FPVROIdentity::Login(int32 LocalUserNum, const FOnlineAccountCredentials& A
 	}
 	else
 	{
-		TSharedPtr<const FUniqueNetId>* UserId = UserIds.Find(LocalUserNum);
+		FUniqueNetIdPtr* UserId = UserIds.Find(LocalUserNum);
 		if (UserId == nullptr)
 		{
 			FString RandomUserId = GenerateRandomUserId(LocalUserNum);
 
-			FUniqueNetIdPixoVR NewUserId(RandomUserId);
 			UserAccountPtr = MakeShareable(new FPVROUserAccount(RandomUserId));
 			UserAccountPtr->UserAttributes.Add(USER_ATTR_ID, RandomUserId);
 
-			// update/add cached entry for user
-			UserAccounts.Add(NewUserId, UserAccountPtr.ToSharedRef());
-
+#if ENGINE_MAJOR_VERSION >= 5
+			FUniqueNetIdPixoVRRef NewUserIdRef = FUniqueNetIdPixoVR::Create(RandomUserId);
+			UserAccounts.Add(*NewUserIdRef, UserAccountPtr.ToSharedRef());
+#else
+			FUniqueNetIdPixoVR NewUserId(RandomUserId);
+			UserAccounts.Add(NewUserIdRef, UserAccountPtr.ToSharedRef());
+#endif
 			// keep track of user ids for local users
 			UserIds.Add(LocalUserNum, UserAccountPtr->GetUserId());
 		}
@@ -126,21 +129,29 @@ bool FPVROIdentity::Login(int32 LocalUserNum, const FOnlineAccountCredentials& A
 	if (!ErrorStr.IsEmpty())
 	{
 		Warn("Login request failed. %s", *ErrorStr);
+#if ENGINE_MAJOR_VERSION >= 5
+		TriggerOnLoginCompleteDelegates(LocalUserNum, false, FUniqueNetIdPixoVR::EmptyId().Get(), ErrorStr);
+#else
 		TriggerOnLoginCompleteDelegates(LocalUserNum, false, FUniqueNetIdPixoVR(), ErrorStr);
+#endif
 		return false;
 	}
 
-	TriggerOnLoginCompleteDelegates(LocalUserNum, true, *UserAccountPtr->GetUserId(), ErrorStr);
+	TriggerOnLoginCompleteDelegates(LocalUserNum, true, UserAccountPtr->GetUserId().Get(), ErrorStr);
 	return true;
 }
 
 bool FPVROIdentity::Logout(int32 LocalUserNum)
 {
-	TSharedPtr<const FUniqueNetId> UserId = GetUniquePlayerId(LocalUserNum);
-	if (UserId.IsValid())
+	FUniqueNetIdPtr UserIdPtr = GetUniquePlayerId(LocalUserNum);
+	if (UserIdPtr.IsValid())
 	{
 		// remove cached user account
-		UserAccounts.Remove(FUniqueNetIdPixoVR(*UserId));
+#if ENGINE_MAJOR_VERSION >= 5
+		UserAccounts.Remove(FUniqueNetIdPixoVR::Cast(*UserIdPtr));
+#else
+		UserAccounts.Remove(FUniqueNetIdPixoVR(*UserIdPtr));
+#endif
 		// remove cached user id
 		UserIds.Remove(LocalUserNum);
 		// not async but should call completion delegate anyway
@@ -198,7 +209,7 @@ TSharedPtr<FUserOnlineAccount> FPVROIdentity::GetUserAccount(const FUniqueNetId&
 {
 	TSharedPtr<FUserOnlineAccount> Result;
 
-	FUniqueNetIdPixoVR StringUserId(UserId);
+	FUniqueNetIdPixoVR StringUserId = FUniqueNetIdPixoVR::Cast(UserId);
 	const TSharedRef<FPVROUserAccount>* FoundUserAccount = UserAccounts.Find(StringUserId);
 	if (FoundUserAccount != nullptr)
 	{
@@ -220,9 +231,9 @@ TArray<TSharedPtr<FUserOnlineAccount> > FPVROIdentity::GetAllUserAccounts() cons
 	return Result;
 }
 
-TSharedPtr<const FUniqueNetId> FPVROIdentity::GetUniquePlayerId(int32 LocalUserNum) const
+FUniqueNetIdPtr FPVROIdentity::GetUniquePlayerId(int32 LocalUserNum) const
 {
-	const TSharedPtr<const FUniqueNetId>* FoundId = UserIds.Find(LocalUserNum);
+	const FUniqueNetIdPtr* FoundId = UserIds.Find(LocalUserNum);
 	if (FoundId != nullptr)
 	{
 		return *FoundId;
@@ -230,24 +241,24 @@ TSharedPtr<const FUniqueNetId> FPVROIdentity::GetUniquePlayerId(int32 LocalUserN
 	return nullptr;
 }
 
-TSharedPtr<const FUniqueNetId> FPVROIdentity::CreateUniquePlayerId(uint8* Bytes, int32 Size)
+FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(uint8* Bytes, int32 Size)
 {
 	if (Bytes != nullptr && Size > 0)
 	{
 		FString StrId(Size, (TCHAR*)Bytes);
-		return MakeShareable(new FUniqueNetIdPixoVR(StrId));
+		return FUniqueNetIdPixoVR::Create(StrId);
 	}
 	return nullptr;
 }
 
-TSharedPtr<const FUniqueNetId> FPVROIdentity::CreateUniquePlayerId(const FString& Str)
+FUniqueNetIdPtr FPVROIdentity::CreateUniquePlayerId(const FString& Str)
 {
-	return MakeShareable(new FUniqueNetIdPixoVR(Str));
+	return FUniqueNetIdPixoVR::Create(Str);
 }
 
 ELoginStatus::Type FPVROIdentity::GetLoginStatus(int32 LocalUserNum) const
 {
-	TSharedPtr<const FUniqueNetId> UserId = GetUniquePlayerId(LocalUserNum);
+	FUniqueNetIdPtr UserId = GetUniquePlayerId(LocalUserNum);
 	if (UserId.IsValid())
 	{
 		return GetLoginStatus(*UserId);
@@ -268,7 +279,7 @@ ELoginStatus::Type FPVROIdentity::GetLoginStatus(const FUniqueNetId& UserId) con
 
 FString FPVROIdentity::GetPlayerNickname(int32 LocalUserNum) const
 {
-	TSharedPtr<const FUniqueNetId> UniqueId = GetUniquePlayerId(LocalUserNum);
+	FUniqueNetIdPtr UniqueId = GetUniquePlayerId(LocalUserNum);
 	if (UniqueId.IsValid())
 	{
 		return UniqueId->ToString();
@@ -284,10 +295,10 @@ FString FPVROIdentity::GetPlayerNickname(const FUniqueNetId& UserId) const
 
 void FPVROIdentity::SetPlayerNickname(int32 LocalUserNum, const FString PlayerNickname)
 {
-	TSharedPtr<const FUniqueNetId> UniqueId = GetUniquePlayerId(LocalUserNum);
+	FUniqueNetIdPtr UniqueId = GetUniquePlayerId(LocalUserNum);
 	if (UniqueId.IsValid())
 	{
-		SetPlayerNickname(*UniqueId.Get(), PlayerNickname);
+		SetPlayerNickname(*UniqueId, PlayerNickname);
 	}
 }
 
@@ -303,7 +314,7 @@ void FPVROIdentity::SetPlayerNickname(const FUniqueNetId& UserId, const FString 
 
 FString FPVROIdentity::GetAuthToken(int32 LocalUserNum) const
 {
-	TSharedPtr<const FUniqueNetId> UserId = GetUniquePlayerId(LocalUserNum);
+	FUniqueNetIdPtr UserId = GetUniquePlayerId(LocalUserNum);
 	if (UserId.IsValid())
 	{
 		TSharedPtr<FUserOnlineAccount> UserAccount = GetUserAccount(*UserId);
@@ -318,11 +329,6 @@ FString FPVROIdentity::GetAuthToken(int32 LocalUserNum) const
 void FPVROIdentity::RevokeAuthToken(const FUniqueNetId& UserId, const FOnRevokeAuthTokenCompleteDelegate& Delegate)
 {
 	Log("FPVROIdentity::RevokeAuthToken not implemented");
-	TSharedRef<const FUniqueNetId> UserIdRef(UserId.AsShared());
-	Subsystem->ExecuteNextTick([UserIdRef, Delegate]()
-	{
-		Delegate.ExecuteIfBound(*UserIdRef, FOnlineError(FString(TEXT("RevokeAuthToken not implemented"))));
-	});
 }
 
 FPVROIdentity::FPVROIdentity(FPVROSubsystem* InSubsystem)
@@ -343,12 +349,16 @@ void FPVROIdentity::GetUserPrivilege(const FUniqueNetId& UserId, EUserPrivileges
 
 FPlatformUserId FPVROIdentity::GetPlatformUserIdFromUniqueNetId(const FUniqueNetId& UniqueNetId) const
 {
-	for (int i = 0; i < MAX_LOCAL_PLAYERS; ++i)
+	for (int LocalPlayerIndex = 0; LocalPlayerIndex < MAX_LOCAL_PLAYERS; ++LocalPlayerIndex)
 	{
-		auto CurrentUniqueId = GetUniquePlayerId(i);
+		auto CurrentUniqueId = GetUniquePlayerId(LocalPlayerIndex);
 		if (CurrentUniqueId.IsValid() && (*CurrentUniqueId == UniqueNetId))
 		{
-			return i;
+#if ENGINE_MAJOR_VERSION >= 5
+			return GetPlatformUserIdFromLocalUserNum(LocalPlayerIndex);
+#else
+			return LocalPlayerIndex;
+#endif
 		}
 	}
 

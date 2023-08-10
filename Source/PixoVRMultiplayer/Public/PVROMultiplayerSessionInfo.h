@@ -34,17 +34,6 @@ TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdPixoVR, PVR_MP_SUBSYSTEM);
 class FPVROSessionInfo : public FOnlineSessionInfo
 {
 protected:
-	
-	/** Hidden on purpose */
-	FPVROSessionInfo(const FPVROSessionInfo& Src)
-	{
-	}
-
-	/** Hidden on purpose */
-	FPVROSessionInfo& operator=(const FPVROSessionInfo& Src)
-	{
-		return *this;
-	}
 
 PACKAGE_SCOPE:
 

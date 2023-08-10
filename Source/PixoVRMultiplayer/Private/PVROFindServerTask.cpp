@@ -10,6 +10,7 @@
 #include "Runtime/JsonUtilities/Public/JsonObjectConverter.h"
 #include "Interfaces/IPv4/IPv4Address.h"
 #include "HttpModule.h"
+#include "IPAddressAsyncResolve.h"
 
 FString FPVROFindServerTask::ToString() const
 {
