@@ -94,11 +94,6 @@ IOnlineTitleFilePtr FPVROSubsystem::GetTitleFileInterface() const
 	return nullptr;
 }
 
-IOnlineStorePtr FPVROSubsystem::GetStoreInterface() const
-{
-	return nullptr;
-}
-
 IOnlineEventsPtr FPVROSubsystem::GetEventsInterface() const
 {
 	return nullptr;

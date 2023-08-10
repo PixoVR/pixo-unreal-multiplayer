@@ -6,6 +6,9 @@
 #include "OnlineSubsystemTypes.h"
 #include "OnlineDelegateMacros.h"
 #include "Misc/ConfigCacheIni.h"
+#if ENGINE_MAJOR_VERSION >= 5
+#include "Online/LANBeacon.h"
+#endif
 
 #define PIXOVR_BEACON_PACKET_VERSION (uint8)10
 #define PIXOVR_BEACON_PACKET_HEADER_SIZE 16
