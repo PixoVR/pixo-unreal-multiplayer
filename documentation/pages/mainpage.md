@@ -1,6 +1,6 @@
 \mainpage About the Multiplayer Plugin
 
-This is an Unreal Engine plugin which implements multiplayer functionality for PixoVR projects in Unreal Engine **4.27**.
+This is an Unreal Engine plugin which implements multiplayer functionality for PixoVR projects in Unreal Engine **4.27** and **5.3**.
 
  - Github Repo: $(PROJECT_REPO)
 
