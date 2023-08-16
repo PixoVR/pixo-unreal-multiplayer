@@ -78,7 +78,7 @@ private:
 	uint32 UpdateLANStatus();
 
 	/**
-	 *	Join a LAN session
+	 *	Join a multiplayer session
 	 * 
 	 * @param PlayerNum local index of the user initiating the request
 	 * @param Session newly allocated session with join information
@@ -86,18 +86,17 @@ private:
 	 * 
 	 * @return ERROR_SUCCESS if successful, an error code otherwise
 	 */
-	uint32 JoinLANSession(int32 PlayerNum, class FNamedOnlineSession* Session, const class FOnlineSession* SearchSession);
-	uint32 JoinInternetSession(int32 PlayerNum, FNamedOnlineSession* Session, const FOnlineSession* SearchSession);
+	uint32 JoinInternetSession(int32 PlayerNum, class FNamedOnlineSession* Session, const class FOnlineSession* SearchSession);
 	
 	/**
-	 * Will use the Master Service to find sessions.
+	 * Will use the Agones to find sessions.
 	 *
 	 * @return ERROR_SUCCESS if successful, an error code otherwise
 	 */
 	uint32 FindInternetSession(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 
 	/**
-	 * Builds a LAN search query and broadcasts it
+	 * Will use the Agones to find sessions.
 	 *
 	 * @return ERROR_SUCCESS if successful, an error code otherwise
 	 */
@@ -207,6 +206,13 @@ PACKAGE_SCOPE:
 	 * @param Session the session that they are registering in
 	 */
 	void RegisterLocalPlayers(class FNamedOnlineSession* Session);
+
+	/**
+	 * Unregisters all local players with the current session
+	 *
+	 * @param Session the session that they are registering in
+	 */
+	void UnregisterLocalPlayers(class FNamedOnlineSession* Session);
 
 
 	/**

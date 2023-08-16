@@ -85,13 +85,16 @@ void FPVROnlineSession::HandleMessageReceived(const FString& InJsonMessage)
 	}
 	else
 	{
+		Log("Successfully deserialized the websocket message.")
 		bool bHasError = JsonMessageObject->GetBoolField("error");
 		if (!bHasError)
 		{
+			Log("Doesn't have an error. Checking to see if we found a match.");
 			FString Message = JsonMessageObject->GetStringField("message");
 
 			if (Message.Equals("match found", ESearchCase::IgnoreCase))
 			{
+				Log("Found a match!");
 				SessionSearchEndTime = FPlatformTime::Seconds();
 				CheckMatchesFound(JsonMessageObject);
 				ClearSessionSearch();
@@ -120,6 +123,7 @@ void FPVROnlineSession::CheckMatchesFound(TSharedPtr<FJsonObject>& JsonMessageOb
 
 	if (FJsonObjectConverter::JsonObjectToUStruct<FMatchDetails>(MatchDetailsObject.ToSharedRef(), &FoundMatchDetails))
 	{
+		Log("Parsed the match details.");
 		int32 PingInMs = static_cast<int32>((SessionSearchEndTime - SessionSearchStartTime) * 1000);
 
 		FOnlineSessionSearchResult* SearchResult = new (CurrentSessionSearch->SearchResults) FOnlineSessionSearchResult();
@@ -144,7 +148,6 @@ void FPVROnlineSession::CheckMatchesFound(TSharedPtr<FJsonObject>& JsonMessageOb
 		NewSession->NumOpenPrivateConnections = MAX_PUBLIC_CONNECTIONS;
 
 		NewSession->SessionInfo = MakeShareable(SessionInfo);
-
 
 		TriggerOnFindSessionsCompleteDelegates(true);
 	}
@@ -757,25 +760,30 @@ bool FPVROnlineSession::JoinSession(int32 PlayerNum, FName SessionName, const FO
 	if (Session == nullptr)
 	{
 		TriggerOnJoinSessionStartDelegates();
+		
+		// Remove any local talkers
+		IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
+		if (VoiceInt.IsValid())
+		{
+			if (!Subsystem->IsDedicated())
+			{
+				// Stop local talkers
+				VoiceInt->UnregisterLocalTalkers();
+			}
+
+			// Stop remote voice 
+			VoiceInt->RemoveAllRemoteTalkers();
+		}
+
 		// Create a named session from the search result data
 		Session = AddNamedSession(SessionName, DesiredSession.Session);
 		Session->HostingPlayerNum = PlayerNum;
 
-		if (Session->SessionSettings.bIsLANMatch)
-		{
-			// Create Internet or LAN match
-			FPVROSessionInfo* NewSessionInfo = new FPVROSessionInfo();
-			Session->SessionInfo = MakeShareable(NewSessionInfo);
+		// Join a session
+		FPVROSessionInfo* NewSessionInfo = new FPVROSessionInfo();
+		Session->SessionInfo = MakeShareable(NewSessionInfo);
 
-			Return = JoinLANSession(PlayerNum, Session, &DesiredSession.Session);
-		}
-		else
-		{
-			FPVROSessionInfo* NewSessionInfo = new FPVROSessionInfo();
-			Session->SessionInfo = MakeShareable(NewSessionInfo);
-
-			Return = JoinInternetSession(PlayerNum, Session, &DesiredSession.Session);
-		}
+		Return = JoinInternetSession(PlayerNum, Session, &DesiredSession.Session);
 
 		// turn off advertising on Join, to avoid clients advertising it over LAN
 		Session->SessionSettings.bShouldAdvertise = false;
@@ -858,32 +866,6 @@ bool FPVROnlineSession::SendSessionInviteToFriends(const FUniqueNetId& LocalUser
 {
 	// this function has to exist due to interface definition, but it does not have a meaningful implementation in PixoVR subsystem
 	return false;
-}
-
-uint32 FPVROnlineSession::JoinLANSession(int32 PlayerNum, FNamedOnlineSession* Session, const FOnlineSession* SearchSession)
-{
-	check(Session != nullptr);
-
-	uint32 Result = PVRO_FAIL;
-	Session->SessionState = EOnlineSessionState::Pending;
-
-	if (Session->SessionInfo.IsValid() && SearchSession != nullptr && SearchSession->SessionInfo.IsValid())
-	{
-		// Copy the session info over
-		const FPVROSessionInfo* SearchSessionInfo = (const FPVROSessionInfo*)SearchSession->SessionInfo.Get();
-		FPVROSessionInfo* SessionInfo = (FPVROSessionInfo*)Session->SessionInfo.Get();
-		SessionInfo->SessionId = SearchSessionInfo->SessionId;
-
-		uint32 IpAddr;
-		SearchSessionInfo->HostAddr->GetIp(IpAddr);
-		SessionInfo->HostAddr = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->CreateInternetAddr();
-		SessionInfo->HostAddr->SetIp(IpAddr);
-		SessionInfo->HostAddr->SetPort(SearchSessionInfo->HostAddr->GetPort());
-
-		Result = PVRO_SUCCESS;
-	}
-
-	return Result;
 }
 
 uint32 FPVROnlineSession::JoinInternetSession(int32 PlayerNum, FNamedOnlineSession* Session, const FOnlineSession* SearchSession)

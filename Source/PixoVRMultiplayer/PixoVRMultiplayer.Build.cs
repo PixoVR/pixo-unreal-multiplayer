@@ -2,6 +2,7 @@
 
 using UnrealBuildTool;
 using System.IO;
+using System;
 
 public class PixoVRMultiplayer : ModuleRules
 {
@@ -24,7 +25,9 @@ public class PixoVRMultiplayer : ModuleRules
 			}
 		);
 
-		PublicDependencyModuleNames.AddRange(
+        Console.WriteLine(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
+
+        PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
 				"Core",
