@@ -3,7 +3,7 @@
 	"Version": 1,
 	"VersionName": "1.0",
 	"FriendlyName": "PixoVR Multiplayer",
-	"Description": "Allows access to the PixoVR Multiplayer Platform",
+	"Description": "Multiplayer SDK for the PixoVR Platform",
 	"Category": "PixoVR",
 	"CreatedBy": "PixoVR Inc.",
 	"CreatedByURL": "www.pixovr.com",
