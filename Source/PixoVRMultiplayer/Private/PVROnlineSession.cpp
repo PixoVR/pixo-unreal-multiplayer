@@ -13,6 +13,12 @@
 #include "JsonObjectConverter.h"
 #include "MultiplayerTypes.h"
 
+#if ENGINE_MAJOR_VERSION >= 5
+#include "Online/OnlineBase.h"
+#include "Online/OnlineSessionNames.h"
+#include "IPAddress.h"
+#endif
+
 #define MAX_PUBLIC_CONNECTIONS 2048
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROnlineSession, Log, All);
@@ -35,7 +41,7 @@ FPVROSessionInfo::FPVROSessionInfo() :
 void FPVROSessionInfo::Init(const FPVROSubsystem& Subsystem)
 {
 	// Read the IP from the system
-	bool bCanBindAll;
+	bool bCanBindAll=false;
 	HostAddr = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->GetLocalHostAddr(*GLog, bCanBindAll);
 
 	// The below is a workaround for systems that set hostname to a distinct address from 127.0.0.1 on a loopback interface.
