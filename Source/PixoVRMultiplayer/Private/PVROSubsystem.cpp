@@ -94,11 +94,6 @@ IOnlineTitleFilePtr FPVROSubsystem::GetTitleFileInterface() const
 	return nullptr;
 }
 
-IOnlineStorePtr FPVROSubsystem::GetStoreInterface() const
-{
-	return nullptr;
-}
-
 IOnlineEventsPtr FPVROSubsystem::GetEventsInterface() const
 {
 	return nullptr;
@@ -202,16 +197,32 @@ bool FPVROSubsystem::TryLoadConfig()
 			Log("Successfully loaded file.");
 			if (!SubsystemConfigContent.IsEmpty())
 			{
-				FString Key, Value;
-				SubsystemConfigContent.Split(TEXT("="), &Key, &Value);
-				if (!Key.Compare("url", ESearchCase::Type::IgnoreCase))
+				TMap<FString, FString> ParsedConfig;
+				bCouldLoad = ParseConfig(SubsystemConfigContent, ParsedConfig);
+				if (bCouldLoad)
 				{
-					Log("Found the url, loading value as %s.", *Value);
-					MultiplayerURL = Value;
-					MultiplayerURL.RemoveFromEnd(TEXT("/"));
+					bool bIgnoreVersion = false;
+					if (ParsedConfig.Contains("ignoreVersion"))
+					{
+						bIgnoreVersion = ParsedConfig["ignoreVersion"].ToBool();
+						Log("%s configuration file version.", bIgnoreVersion ? TEXT("Will ignore") : TEXT("Will not ignore"));
+					}
 
-					MultiplayerURL = MultiplayerURL;
-					bCouldLoad = true;
+					if (ParsedConfig.Contains("version") && !bIgnoreVersion)
+					{
+						FString ConfigVersion = ParsedConfig["version"];
+						if (ConfigVersion.Compare(ModuleVersion))
+						{
+							Log("Versions are different. Not loading config.")
+								bCouldLoad = false;
+						}
+					}
+
+					if (ParsedConfig.Contains("url") && bCouldLoad)
+					{
+						MultiplayerURL = ParsedConfig["url"];
+						MultiplayerURL.RemoveFromEnd(TEXT("/"));
+					}
 				}
 			}
 		}
@@ -224,12 +235,35 @@ bool FPVROSubsystem::TryLoadConfig()
 	return bCouldLoad;
 }
 
+bool FPVROSubsystem::ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues)
+{
+	TArray<FString> ConfigLines;
+	ConfigContent.ParseIntoArrayLines(ConfigLines);
+
+
+	if (ConfigLines.Num() < 0)
+	{
+		return false;
+	}
+
+	FString Key, Value;
+	for (int ConfigIndex = 0; ConfigIndex < ConfigLines.Num(); ConfigIndex++)
+	{
+		if (ConfigLines[ConfigIndex].Split(TEXT("="), &Key, &Value))
+		{
+			ConfigValues.Add(Key.ToLower(), Value);
+		}
+	}
+
+	return true;
+}
+
 bool FPVROSubsystem::SaveConfig()
 {
 	bool bCouldSave = true;
 	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
 	
-	FString ConfigContent = "url=" + MultiplayerURL;
+	FString ConfigContent = "url=" + MultiplayerURL + "\nversion=" + ModuleVersion;
 
 	if (!FFileHelper::SaveStringToFile(ConfigContent, *SubsystemFilePath))
 	{
@@ -249,6 +283,18 @@ bool FPVROSubsystem::Init()
 	{
 		FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
 		IPlatformFile& FileManager = FPlatformFileManager::Get().GetPlatformFile();
+		
+		if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
+		{
+			int MajorVersion = 0, MinorVersion = 0, PatchVersion = 0;
+			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MajorVerison"), MajorVersion, GEngineIni);
+			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MinorVersion"), MinorVersion, GEngineIni);
+			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("PatchVersion"), PatchVersion, GEngineIni);
+			ModuleVersion = FString::Printf(TEXT("%i.%.2i.%.2i"), MajorVersion, MinorVersion, PatchVersion);
+		}
+
+		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
+
 		if (!TryLoadConfig())
 		{
 			Log("Config failed to load, defaulting to variables in config.");
@@ -281,17 +327,6 @@ bool FPVROSubsystem::Init()
 				SaveConfig();
 			}
 		}
-
-		if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
-		{
-			int MajorVersion = 0, MinorVersion = 0, PatchVersion = 0;
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MajorVerison"), MajorVersion, GEngineIni);
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MinorVersion"), MinorVersion, GEngineIni);
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("PatchVersion"), PatchVersion, GEngineIni);
-			ModuleVersion = FString::Printf(TEXT("%i.%.2i.%.2i"), MajorVersion, MinorVersion, PatchVersion);
-		}
-
-		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
 		FPVROAsyncTaskManager::ServerURL = MultiplayerURL;
 		FPVROAsyncTaskManager::ServerVersion = ModuleVersion;

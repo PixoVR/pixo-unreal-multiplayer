@@ -10,6 +10,11 @@
 #include "Runtime/JsonUtilities/Public/JsonObjectConverter.h"
 #include "Interfaces/IPv4/IPv4Address.h"
 #include "HttpModule.h"
+#if ENGINE_MAJOR_VERSION >= 5
+#include "IPAddressAsyncResolve.h"
+#include "Online/OnlineSessionNames.h"
+#endif
+
 
 FString FPVROFindServerTask::ToString() const
 {

@@ -16,6 +16,11 @@ class FPVROSubsystem;
 // from OnlineSubsystemTypes.h
 TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdPixoVR, PVR_MP_SUBSYSTEM);
 
+#if ENGINE_MAJOR_VERSION < 5
+typedef TSharedPtr<const FUniqueNetId> FUniqueNetIdPtr;
+typedef TSharedPtr<const FUniqueNetIdPixoVR> FUniqueNetIdPixoVRPtr;
+#endif
+
 #ifndef PVRO_SUCCESS
 #define PVRO_SUCCESS 0
 #endif
@@ -34,7 +39,8 @@ TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdPixoVR, PVR_MP_SUBSYSTEM);
 class FPVROSessionInfo : public FOnlineSessionInfo
 {
 protected:
-	
+
+#if ENGINE_MAJOR_VERSION == 4
 	/** Hidden on purpose */
 	FPVROSessionInfo(const FPVROSessionInfo& Src)
 	{
@@ -45,6 +51,7 @@ protected:
 	{
 		return *this;
 	}
+#endif
 
 PACKAGE_SCOPE:
 

@@ -103,7 +103,7 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_ID="), ModuleID))
 		{
 			// OK, we failed to find the module version reading from the terminal. Let's check the ini files.
-			if (GConfig && !GConfig->GetInt(TEXT("/Script/PixoVR.PixoVRSettings"), TEXT("ModuleID"), ModuleID, GGameIni))
+			if (GConfig && !GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleID, GEngineIni))
 			{
 				Fatal("No Module ID available.");
 			}
@@ -119,8 +119,8 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 		FString ModuleVersion = TEXT("0.1.0");
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_VERSION="), ModuleVersion))
 		{
-			// OK, we failed to find the module version reading from the terminal. Let's check the ini files.
-			if (GConfig && !GConfig->GetString(TEXT("/Script/PixoVR.PixoVRSettings"), TEXT("ModuleVersion"), ModuleVersion, GGameIni))
+			// OK, we failed to find the module version reading from the terminal. Let's check the ApexSDK.
+			if (GConfig && !GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
 			{
 				Fatal("No Module Version available.");
 			}

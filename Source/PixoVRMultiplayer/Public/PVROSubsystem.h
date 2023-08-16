@@ -42,7 +42,9 @@ public:
 	virtual IOnlineTimePtr GetTimeInterface() const override;
 	virtual IOnlineIdentityPtr GetIdentityInterface() const override;
 	virtual IOnlineTitleFilePtr GetTitleFileInterface() const override;
-	virtual IOnlineStorePtr GetStoreInterface() const override;
+#if ENGINE_MAJOR_VERSION == 4
+	virtual IOnlineStorePtr GetStoreInterface() const override; { return nullptr; }
+#endif
 	virtual IOnlineStoreV2Ptr GetStoreV2Interface() const override { return nullptr; }
 	virtual IOnlinePurchasePtr GetPurchaseInterface() const override { return nullptr; }
 	virtual IOnlineEventsPtr GetEventsInterface() const override;
@@ -131,6 +133,8 @@ public:
 private:
 
 	bool TryLoadConfig();
+
+	bool ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues);
 
 	bool SaveConfig();
 };

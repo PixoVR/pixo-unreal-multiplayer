@@ -13,6 +13,12 @@
 #include "JsonObjectConverter.h"
 #include "MultiplayerTypes.h"
 
+#if ENGINE_MAJOR_VERSION >= 5
+#include "Online/OnlineBase.h"
+#include "Online/OnlineSessionNames.h"
+#include "IPAddress.h"
+#endif
+
 #define MAX_PUBLIC_CONNECTIONS 2048
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROnlineSession, Log, All);
@@ -24,14 +30,18 @@ DEFINE_LOG_CATEGORY_STATIC(LogPVROnlineSession, Log, All);
 
 FPVROSessionInfo::FPVROSessionInfo() :
 	HostAddr(nullptr),
+#if ENGINE_MAJOR_VERSION >= 5
+	SessionId(FUniqueNetIdPixoVR::Create(TEXT("INVALID")).Get())
+#else
 	SessionId(TEXT("INVALID"))
+#endif
 {
 }
 
 void FPVROSessionInfo::Init(const FPVROSubsystem& Subsystem)
 {
 	// Read the IP from the system
-	bool bCanBindAll;
+	bool bCanBindAll=false;
 	HostAddr = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->GetLocalHostAddr(*GLog, bCanBindAll);
 
 	// The below is a workaround for systems that set hostname to a distinct address from 127.0.0.1 on a loopback interface.
@@ -51,7 +61,12 @@ void FPVROSessionInfo::Init(const FPVROSubsystem& Subsystem)
 
 	FGuid OwnerGuid;
 	FPlatformMisc::CreateGuid(OwnerGuid);
+
+#if ENGINE_MAJOR_VERSION >= 5
+	SessionId = FUniqueNetIdPixoVR::Create(OwnerGuid.ToString()).Get();
+#else
 	SessionId = FUniqueNetIdPixoVR(OwnerGuid.ToString());
+#endif
 	Log("Session ID is %s.", *SessionId.ToString());
 }
 
@@ -132,7 +147,11 @@ void FPVROnlineSession::CheckMatchesFound(TSharedPtr<FJsonObject>& JsonMessageOb
 
 		FPVROSessionInfo* SessionInfo = new FPVROSessionInfo();
 		SessionInfo->HostAddr = ISocketSubsystem::Get(PLATFORM_SOCKETSUBSYSTEM)->CreateInternetAddr();
+#if ENGINE_MAJOR_VERSION >= 5
+		SessionInfo->SessionId = FUniqueNetIdPixoVR::Create(FoundMatchDetails.SessionID).Get();
+#else
 		SessionInfo->SessionId = FUniqueNetIdPixoVR(FoundMatchDetails.SessionID);
+#endif
 		int32 HostAddress = 0;
 		int32 HostPort = 0;
 
@@ -218,7 +237,11 @@ bool FPVROnlineSession::CreateSession(int32 HostingPlayerNum, FName SessionName,
 		// if did not get a valid one, use just something
 		if (!Session->OwningUserId.IsValid())
 		{
+#if ENGINE_MAJOR_VERSION >= 5
+			Session->OwningUserId = FUniqueNetIdPixoVR::Create(FString::Printf(TEXT("%d"), HostingPlayerNum)).ToSharedPtr();
+#else
 			Session->OwningUserId = MakeShareable(new FUniqueNetIdPixoVR(FString::Printf(TEXT("%d"), HostingPlayerNum)));
+#endif
 			// We should fill this in with the users name from Apex somehow or somehow otherwise set.
 			Session->OwningUserName = FString(TEXT("PVROUserName"));
 		}
@@ -1045,8 +1068,13 @@ void FPVROnlineSession::UnregisterVoice(const FUniqueNetId& PlayerId)
 
 bool FPVROnlineSession::RegisterPlayer(FName SessionName, const FUniqueNetId& PlayerId, bool bWasInvited)
 {
-	TArray< TSharedRef<const FUniqueNetId> > Players;
+#if ENGINE_MAJOR_VERSION >= 5
+	TArray<FUniqueNetIdRef> Players;
+	Players.Add(FUniqueNetIdPixoVR::Create(PlayerId));
+#else
+	TArray<TSharedRef<const FUniqueNetId>> Players;
 	Players.Add(MakeShareable(new FUniqueNetIdPixoVR(PlayerId)));
+#endif
 	return RegisterPlayers(SessionName, Players, bWasInvited);
 }
 
@@ -1086,8 +1114,13 @@ bool FPVROnlineSession::RegisterPlayers(FName SessionName, const TArray< TShared
 
 bool FPVROnlineSession::UnregisterPlayer(FName SessionName, const FUniqueNetId& PlayerId)
 {
-	TArray< TSharedRef<const FUniqueNetId> > Players;
+#if ENGINE_MAJOR_VERSION >= 5
+	TArray<FUniqueNetIdRef> Players;
+	Players.Add(FUniqueNetIdPixoVR::Create(PlayerId));
+#else
+	TArray<TSharedRef<const FUniqueNetId>> Players;
 	Players.Add(MakeShareable(new FUniqueNetIdPixoVR(PlayerId)));
+#endif
 	return UnregisterPlayers(SessionName, Players);
 }
 
@@ -1269,17 +1302,31 @@ bool FPVROnlineSession::IsHost(const FNamedOnlineSession& Session) const
 		return true;
 	}
 
+#if ENGINE_MAJOR_VERSION >= 5
+	FUniqueNetIdPixoVRRef UserId = FUniqueNetIdPixoVR::Create(FString::Printf(TEXT("%d"), Session.HostingPlayerNum));
+	return (UserId->IsValid() && (*UserId == *Session.OwningUserId));
+#else
 	TSharedPtr<const FUniqueNetId> UserId = MakeShareable(new FUniqueNetIdPixoVR(FString::Printf(TEXT("%d"), Session.HostingPlayerNum)));
 	return (UserId.IsValid() && (*UserId == *Session.OwningUserId));
+#endif
 }
 
 TSharedPtr<const FUniqueNetId> FPVROnlineSession::CreateSessionIdFromString(const FString& SessionIdStr)
 {
-	TSharedPtr<const FUniqueNetId> SessionId;
+#if ENGINE_MAJOR_VERSION >= 5
+	FUniqueNetIdPtr SessionId;
+	if (!SessionIdStr.IsEmpty())
+	{
+		SessionId = FUniqueNetIdPixoVR::Create(SessionIdStr);
+	}
+#else
+	FUniqueNetIdPtr SessionId;
 	if (!SessionIdStr.IsEmpty())
 	{
 		SessionId = MakeShared<FUniqueNetIdPixoVR>(SessionIdStr);
 	}
+#endif
+
 	return SessionId;
 }
 
