@@ -1,12 +1,10 @@
 // Copyright(c) 2023 PixoVR, LLC. All Rights Reserved.
 
-using UnrealBuildTool;
-using System.IO;
-<<<<<<< HEAD
-=======
-using System.Diagnostics;
->>>>>>> 8670d210ca24abc411638708065f5d4aa6e6e787
 using System;
+using System.IO;
+using Microsoft.Extensions.Logging;
+
+using UnrealBuildTool;
 
 public class PixoVRMultiplayer : ModuleRules
 {
@@ -29,9 +27,9 @@ public class PixoVRMultiplayer : ModuleRules
 			}
 		);
 
-		Console.WriteLine(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
+		//Logger.LogInformation(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
 
-        PublicDependencyModuleNames.AddRange(
+		PublicDependencyModuleNames.AddRange(
 			new string[]
 			{
 				"Core",
@@ -57,14 +55,14 @@ public class PixoVRMultiplayer : ModuleRules
 			}
 		);
 
-        if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
-        {
-            PublicDependencyModuleNames.AddRange(
-                new string[]
-                {
-                    "OnlineBase",
-                }
-            );
-        }
-    }
+		if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
+		{
+			PublicDependencyModuleNames.AddRange(
+				new string[]
+				{
+					"OnlineBase",
+				}
+			);
+		}
+	}
 }
