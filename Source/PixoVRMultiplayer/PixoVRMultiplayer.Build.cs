@@ -2,7 +2,10 @@
 
 using UnrealBuildTool;
 using System.IO;
+<<<<<<< HEAD
+=======
 using System.Diagnostics;
+>>>>>>> 8670d210ca24abc411638708065f5d4aa6e6e787
 using System;
 
 public class PixoVRMultiplayer : ModuleRules
