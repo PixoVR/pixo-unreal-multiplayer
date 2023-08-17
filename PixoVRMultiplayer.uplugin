@@ -24,12 +24,14 @@
 				"Mac",
 				"Linux",
 				"Android"
-			]
+			],
+			"EnabledByDefault": true
 		},
 		{
 			"LoadingPhase": "PreLoadingScreen",
 			"Name": "Agones",
-			"Type": "Runtime"
+			"Type": "Runtime",
+			"EnabledByDefault": true
 		}
 	],
 	"Plugins": [
