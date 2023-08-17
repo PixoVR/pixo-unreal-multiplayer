@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using Microsoft.Extensions.Logging;
 
 using UnrealBuildTool;
 
@@ -26,8 +25,6 @@ public class PixoVRMultiplayer : ModuleRules
 				ModuleDirectory
 			}
 		);
-
-		//Logger.LogInformation(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
 
 		PublicDependencyModuleNames.AddRange(
 			new string[]
