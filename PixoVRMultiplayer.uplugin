@@ -6,10 +6,10 @@
 	"Description": "Multiplayer SDK for the PixoVR Platform",
 	"Category": "PixoVR",
 	"CreatedBy": "PixoVR Inc.",
-	"CreatedByURL": "www.pixovr.com",
-	"DocsURL": "",
+	"CreatedByURL": "https://pixovr.com",
+	"DocsURL": "https://docs.pixovr.com/Multiplayer-Unreal/",
 	"MarketplaceURL": "",
-	"SupportURL": "",
+	"SupportURL": "https://github.com/googleforgames/agones",
 	"EnabledByDefault": true,
 	"CanContainContent": false,
 	"IsBetaVersion": true,
@@ -25,13 +25,14 @@
 				"Linux",
 				"Android"
 			]
+		},
+		{
+			"LoadingPhase": "PreLoadingScreen",
+			"Name": "Agones",
+			"Type": "Runtime"
 		}
 	],
 	"Plugins": [
-		{
-			"Name": "Agones",
-			"Enabled": true
-		},
 		{
 			"Name": "OnlineSubsystem",
 			"Enabled": true
