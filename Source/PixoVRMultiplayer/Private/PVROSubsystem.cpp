@@ -295,7 +295,9 @@ bool FPVROSubsystem::Init()
 
 		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
+#if !UE_BUILD_SHIPPING // Disable config for shipping to fix ontop installed build with different ServerURI using the config from the old one
 		if (!TryLoadConfig())
+#endif
 		{
 			Log("Config failed to load, defaulting to variables in config.");
 			if (!GConfig->GetString(TEXT("PixoVRMultiplayer"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
@@ -324,7 +326,10 @@ bool FPVROSubsystem::Init()
 				MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
 				MultiplayerURL = ConnectionString + MultiplayerURL;
+
+#if !UE_BUILD_SHIPPING // Disable config for shipping to fix ontop installed build with different ServerURI using the config from the old one
 				SaveConfig();
+#endif
 			}
 		}
 
