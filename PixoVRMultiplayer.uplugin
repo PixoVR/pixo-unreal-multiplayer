@@ -5,26 +5,16 @@
 	"FriendlyName": "PixoVR Multiplayer",
 	"Description": "Multiplayer SDK for the PixoVR Platform",
 	"Category": "PixoVR",
-	"CreatedBy": "PixoVR Inc.",
-	"CreatedByURL": "https://pixovr.com",
+	"CreatedBy": "PixoVR",
+	"CreatedByURL": "https://www.pixovr.com",
 	"DocsURL": "https://docs.pixovr.com/Multiplayer-Unreal/",
-	"MarketplaceURL": "",
-	"SupportURL": "https://github.com/googleforgames/agones",
 	"EnabledByDefault": true,
 	"CanContainContent": false,
-	"IsBetaVersion": true,
-	"Installed": false,
 	"Modules": [
 		{
 			"Name": "PixoVRMultiplayer",
 			"Type": "Runtime",
 			"LoadingPhase": "Default",
-			"WhitelistPlatforms": [
-				"Win64",
-				"Mac",
-				"Linux",
-				"Android"
-			],
 			"EnabledByDefault": true
 		},
 		{
