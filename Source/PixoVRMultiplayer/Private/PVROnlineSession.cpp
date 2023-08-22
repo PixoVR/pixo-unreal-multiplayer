@@ -237,7 +237,7 @@ bool FPVROnlineSession::CreateSession(int32 HostingPlayerNum, FName SessionName,
 		// if did not get a valid one, use just something
 		if (!Session->OwningUserId.IsValid())
 		{
-#if ENGINE_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5 && ENGINE_MINOR_VERSION >= 3
 			Session->OwningUserId = FUniqueNetIdPixoVR::Create(FString::Printf(TEXT("%d"), HostingPlayerNum)).ToSharedPtr();
 #else
 			Session->OwningUserId = MakeShareable(new FUniqueNetIdPixoVR(FString::Printf(TEXT("%d"), HostingPlayerNum)));
