@@ -13,10 +13,12 @@
 #include "JsonObjectConverter.h"
 #include "MultiplayerTypes.h"
 
-#if ENGINE_MAJOR_VERSION >= 5
+#if ENGINE_MAJOR_VERSION >= 5 && ENGINE_MINOR_VERSION >= 3
 #include "Online/OnlineBase.h"
 #include "Online/OnlineSessionNames.h"
 #include "IPAddress.h"
+#else
+
 #endif
 
 #define MAX_PUBLIC_CONNECTIONS 2048
