@@ -57,7 +57,7 @@ namespace UnrealBuildTool.Rules
 				}
 			);
 
-			if (Target.Version.MajorVersion >= 5 && Target.Version.MinorVersion >= 2)
+			if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
 			{
 				PublicDependencyModuleNames.AddRange(
 					new string[]
