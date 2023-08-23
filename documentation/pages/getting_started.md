@@ -16,7 +16,7 @@ Once you've added `Agones` and the `Pixo Unreal Multiplayer Plugin` to your proj
 
 ### Important Note
 
-The Pixo Unreal Multiplayer Plugin is a Online Subsystem. All other Online Subsystem plugins should be disabled.
+The Pixo Unreal Multiplayer Plugin is a Online Subsystem. All other Online Subsystem plugins should be disabled.  This includes `Online Subsystem iOS`, `Online Subsystem Google`, and `Online Subsystem NULL`.
 
 ### Configuration
 
