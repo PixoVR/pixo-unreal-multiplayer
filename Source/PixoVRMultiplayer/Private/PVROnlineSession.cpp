@@ -276,10 +276,6 @@ bool FPVROnlineSession::CreateSession(int32 HostingPlayerNum, FName SessionName,
 				// Clean up the session info so we don't get into a confused state
 				RemoveNamedSession(SessionName);
 			}
-			else
-			{
-				RegisterLocalPlayers(Session);
-			}
 		}
 	}
 	else
@@ -558,25 +554,7 @@ bool FPVROnlineSession::DestroySession(FName SessionName, const FOnDestroySessio
 uint32 FPVROnlineSession::DestroyInternetSession(FNamedOnlineSession* Session, const FOnDestroySessionCompleteDelegate& CompletionDelegate) 
 {
 	Session->SessionState = EOnlineSessionState::Destroying;
-	if (Session->SessionInfo.IsValid())
-	{
-		if (GetNumSessions() == 0 || !Subsystem->IsDedicated())
-		{
-			IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
-			if (VoiceInt.IsValid())
-			{
-				if (!Subsystem->IsDedicated())
-				{
-					// Stop local talkers
-					VoiceInt->UnregisterLocalTalkers();
-				}
-
-				// Stop remote voice 
-				VoiceInt->RemoveAllRemoteTalkers();
-			}
-		}
-	}
-
+	
 	return PVRO_SUCCESS;
 }
 
@@ -785,20 +763,6 @@ bool FPVROnlineSession::JoinSession(int32 PlayerNum, FName SessionName, const FO
 	if (Session == nullptr)
 	{
 		TriggerOnJoinSessionStartDelegates();
-		
-		// Remove any local talkers
-		IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
-		if (VoiceInt.IsValid())
-		{
-			if (!Subsystem->IsDedicated())
-			{
-				// Stop local talkers
-				VoiceInt->UnregisterLocalTalkers();
-			}
-
-			// Stop remote voice 
-			VoiceInt->RemoveAllRemoteTalkers();
-		}
 
 		// Create a named session from the search result data
 		Session = AddNamedSession(SessionName, DesiredSession.Session);
@@ -818,10 +782,6 @@ bool FPVROnlineSession::JoinSession(int32 PlayerNum, FName SessionName, const FO
 			{
 				// Clean up the session info so we don't get into a confused state
 				RemoveNamedSession(SessionName);
-			}
-			else
-			{
-				RegisterLocalPlayers(Session);
 			}
 		}
 	}
@@ -1014,60 +974,6 @@ FOnlineSessionSettings* FPVROnlineSession::GetSessionSettings(FName SessionName)
 	return nullptr;
 }
 
-void FPVROnlineSession::RegisterLocalPlayers(FNamedOnlineSession* Session)
-{
-	if (!Subsystem->IsDedicated())
-	{
-		IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
-		if (VoiceInt.IsValid())
-		{
-			for (int32 Index = 0; Index < MAX_LOCAL_PLAYERS; Index++)
-			{
-				// Register the local player as a local talker
-				VoiceInt->RegisterLocalTalker(Index);
-			}
-		}
-	}
-}
-
-void FPVROnlineSession::RegisterVoice(const FUniqueNetId& PlayerId)
-{
-	if (!Subsystem->IsDedicated())
-	{
-		IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
-		if (VoiceInt.IsValid())
-		{
-			if (!Subsystem->IsLocalPlayer(PlayerId))
-			{
-				VoiceInt->RegisterRemoteTalker(PlayerId);
-			}
-			else
-			{
-				// This is a local player. In case their PlayerState came last during replication, reprocess muting
-				VoiceInt->ProcessMuteChangeNotification();
-			}
-		}
-	}
-}
-
-void FPVROnlineSession::UnregisterVoice(const FUniqueNetId& PlayerId)
-{
-	if (!Subsystem->IsDedicated())
-	{
-		IOnlineVoicePtr VoiceInt = Subsystem->GetVoiceInterface();
-		if (VoiceInt.IsValid())
-		{
-			if (!Subsystem->IsLocalPlayer(PlayerId))
-			{
-				if (VoiceInt.IsValid())
-				{
-					VoiceInt->UnregisterRemoteTalker(PlayerId);
-				}
-			}
-		}
-	}
-}
-
 bool FPVROnlineSession::RegisterPlayer(FName SessionName, const FUniqueNetId& PlayerId, bool bWasInvited)
 {
 #if ENGINE_MAJOR_VERSION >= 5
@@ -1096,11 +1002,9 @@ bool FPVROnlineSession::RegisterPlayers(FName SessionName, const TArray< TShared
 			if (Session->RegisteredPlayers.IndexOfByPredicate(PlayerMatch) == INDEX_NONE)
 			{
 				Session->RegisteredPlayers.Add(PlayerId);
-				RegisterVoice(*PlayerId);
 			}
 			else
 			{
-				RegisterVoice(*PlayerId);
 				Log("Player %s already registered in session %s.", *PlayerId->ToDebugString(), *SessionName.ToString());
 			}			
 		}
@@ -1142,7 +1046,6 @@ bool FPVROnlineSession::UnregisterPlayers(FName SessionName, const TArray< TShar
 			if (RegistrantIndex != INDEX_NONE)
 			{
 				Session->RegisteredPlayers.RemoveAtSwap(RegistrantIndex);
-				UnregisterVoice(*PlayerId);
 			}
 			else
 			{
