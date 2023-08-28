@@ -1,0 +1,200 @@
+// Copyright 2023 PixoVR Corp. All Rights Reserved.
+
+
+#include "PMultiplayerSubsystem.h"
+#include "HeadMountedDisplayFunctionLibrary.h"
+#include "GenericPlatform/GenericPlatformMisc.h"
+#include "PVROnlineSession.h"
+#include "PVROSubsystem.h"
+
+DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSubsystem, Log, All);
+
+#define Log(pmt, ...)	UE_LOG(LogPMultiplayerSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...)	UE_LOG(LogPMultiplayerSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Error(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
+
+UPMultiplayerSubsystem::UPMultiplayerSubsystem()
+	: UGameInstanceSubsystem(),
+	bAutoJoinSession(true)
+{
+	OnFindSessionsCompleteDelegate = FOnFindSessionsCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnFindSessionsComplete);
+	OnJoinSessionCompleteDelegate = FOnJoinSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnJoinSessionComplete);
+	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnEndSessionComplete);
+	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnDestroySessionComplete);
+}
+
+void UPMultiplayerSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
+{
+	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+	{
+		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
+		if (PVROSubsystem)
+		{
+			PVROSubsystem->SetUserInfo(InUserName, InUserOrgId);
+		}
+	}
+}
+
+void UPMultiplayerSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
+{
+	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+	{
+		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
+		if (PVROSubsystem)
+		{
+			PVROSubsystem->SetModuleInfo(InModuleId, InModuleVersion);
+		}
+	}
+}
+
+bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
+{
+	if (CurrentSearch.IsValid())
+	{
+		if (CurrentSearch->SearchState == EOnlineAsyncTaskState::InProgress)
+		{
+			Log("Already searching for a session.");
+			return false;
+		}
+	}
+
+	UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+
+	if (GameInstance)
+	{
+		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+		{
+			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
+			if (Session.IsValid())
+			{
+				CurrentSearch = MakeShareable(new FOnlineSessionSearch());
+				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), InOrgId, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), InModuleId, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), InUserName, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), InModuleVersion, EOnlineComparisonOp::Equals);
+				CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
+
+				TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
+
+				OnFindSessionsCompleteDelegateHandle = Session->AddOnFindSessionsCompleteDelegate_Handle(OnFindSessionsCompleteDelegate);
+
+				ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
+				return Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), CurrentSearchReference);
+			}
+		}
+	}
+
+	Warn("No suitable Online Subsystem is available.");
+	return false;
+}
+
+void UPMultiplayerSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
+{
+	IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get();
+	if (OnlineSubsystem)
+	{
+		IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
+		if (Session.IsValid())
+		{
+			Session->ClearOnFindSessionsCompleteDelegate_Handle(OnFindSessionsCompleteDelegateHandle);
+
+			FindSessionsComplete.Broadcast(bWasSuccessful, bAutoJoinSession);
+		}
+	}
+
+	if (bWasSuccessful && bAutoJoinSession)
+	{
+		JoinFirstSession();
+	}
+}
+
+bool UPMultiplayerSubsystem::JoinFirstSession()
+{
+	if (CurrentSearch->SearchResults.Num() > 0)
+	{
+		return JoinSession(CurrentSearch->SearchResults[0]);
+	}
+
+	return false;
+}
+
+bool UPMultiplayerSubsystem::JoinSession(const FOnlineSessionSearchResult& SearchResult)
+{
+	bool bResult = false;
+	IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
+	if (OnlineSubsystem)
+	{
+		IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
+		if (Session.IsValid())
+		{
+			ULocalPlayer* const Player = GetGameInstance()->GetLocalPlayerByIndex(0);
+			OnJoinSessionCompleteDelegateHandle = Session->AddOnJoinSessionCompleteDelegate_Handle(OnJoinSessionCompleteDelegate);
+			bResult = Session->JoinSession(*Player->GetPreferredUniqueNetId(), NAME_GameSession, SearchResult);
+
+			// Clear out the search upon starting to join
+			CurrentSearch = nullptr;
+		}
+	}
+
+	return bResult;
+}
+
+void UPMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
+{
+	bool bJoinSuccessful = false;
+	FString URL;
+	if(Result == EOnJoinSessionCompleteResult::Success)
+	{
+		IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
+		if(OnlineSubsystem)
+		{
+			bJoinSuccessful = true;
+
+			IOnlineSessionPtr Sessions = OnlineSubsystem->GetSessionInterface();
+			if(!Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, URL))
+			{
+				Warn("Failed to travel to session upon joining it");
+				bJoinSuccessful = false;
+			}
+
+			JoinSessionComplete.Broadcast(SessionName, true);
+		}
+	}
+	
+	JoinSessionComplete.Broadcast(SessionName, bJoinSuccessful);
+
+	if (bJoinSuccessful)
+	{
+		Log("Client is traveling.");
+		
+		APlayerController* const PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
+		PlayerController->ClientTravel(URL, TRAVEL_Absolute);
+	}
+}
+
+UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
+{
+	UWorld* World = GEngine->GetWorld();
+	if (World != nullptr)
+	{
+		return World->GetGameInstance();
+	}
+
+	return nullptr;
+}
+
+void UPMultiplayerSubsystem::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
+{
+
+}
+
+void UPMultiplayerSubsystem::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
+{
+
+}
+
+#undef Fatal
+#undef Error
+#undef Warn
+#undef Log
