@@ -166,60 +166,6 @@ void UMultiplayerManagerComponent::OnSessionCreated(FName SessionName, bool bWas
 #endif
 }
 
-void UMultiplayerManagerComponent::SetUserInfo(FString InUserName, int InUserOrgId)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetUserInfo(InUserName, InUserOrgId);
-		}
-	}
-}
-
-void UMultiplayerManagerComponent::SetModuleInfo(int InModuleId, FString InModuleVersion)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetModuleInfo(InModuleId, InModuleVersion);
-		}
-	}
-}
-
-bool UMultiplayerManagerComponent::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
-{
-	UGameInstance* GameInstance = GetWorld()->GetGameInstance();
-
-	if (GameInstance)
-	{
-		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-		{
-			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
-			if (Session.IsValid())
-			{
-				TSharedPtr<FOnlineSessionSearch> SearchSettings = MakeShareable(new FOnlineSessionSearch());
-				SearchSettings->QuerySettings.Set(FName(TEXT("OrgID")), InOrgId, EOnlineComparisonOp::Equals);
-				SearchSettings->QuerySettings.Set(FName(TEXT("ModuleID")), InModuleId, EOnlineComparisonOp::Equals);
-				SearchSettings->QuerySettings.Set(FName(TEXT("UserName")), InUserName, EOnlineComparisonOp::Equals);
-				SearchSettings->QuerySettings.Set(FName(TEXT("ModuleVersion")), InModuleVersion, EOnlineComparisonOp::Equals);
-				SearchSettings->TimeoutInSeconds = InTimeoutInSeconds;
-
-				TSharedRef<FOnlineSessionSearch> SearchSettingsRef = SearchSettings.ToSharedRef();
-
-				ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
-				Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), SearchSettingsRef);
-			}
-		}
-	}
-
-	Warn("No suitable Online Subsystem is available.");
-	return false;
-}
-
 #undef Verbose
 #undef Log
 #undef Warn
