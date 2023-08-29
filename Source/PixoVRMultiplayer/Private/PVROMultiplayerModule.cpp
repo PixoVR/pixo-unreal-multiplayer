@@ -3,12 +3,10 @@
 #include "PVROMultiplayerModule.h"
 #include "CoreMinimal.h"
 #include "Modules/ModuleManager.h"
-#include "ISettingsModule.h"
 #include "OnlineSubsystemModule.h"
 #include "OnlineSubsystemNames.h"
 #include "OnlineSubsystem.h"
 #include "PVROSubsystem.h"
-#include "PMultiplayerSettings.h"
 
 #define LOCTEXT_NAMESPACE "PixoVRMultiplayer"
 
@@ -57,8 +55,6 @@ void FPVROMultiplayerModule::StartupModule()
 	Log("Starting up PixoVR Multiplayer Module.");
 	Factory = new FPVROMultiplayerFactory();
 
-	FCoreDelegates::OnPostEngineInit.AddRaw(this, &FPVROMultiplayerModule::OnPostEngineInit);
-
 	// Create and register our singleton factory with the main online subsystem for easy access
 	FOnlineSubsystemModule& OSS = FModuleManager::GetModuleChecked<FOnlineSubsystemModule>("OnlineSubsystem");
 	OSS.RegisterPlatformService(PVR_MP_SUBSYSTEM, Factory);
@@ -103,37 +99,13 @@ void FPVROMultiplayerModule::StartupModule()
 	}
 }
 
-void FPVROMultiplayerModule::OnPostEngineInit()
-{
-	// Register settings
-	if (ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings"))
-	{
-		SettingsModule->RegisterSettings("Project", "PixoVR", "Multiplayer",
-			LOCTEXT("RuntimeSettingsName", "Multiplayer"),
-			LOCTEXT("RuntimeSettingsDescription", "Configure Pixo Multiplayer settings"),
-			GetMutableDefault<UPMultiplayerSettings>());
-	}
-}
-
 void FPVROMultiplayerModule::ShutdownModule()
 {
 	FOnlineSubsystemModule& OSS = FModuleManager::GetModuleChecked<FOnlineSubsystemModule>("OnlineSubsystem");
 	OSS.UnregisterPlatformService(PVR_MP_SUBSYSTEM);
-
-	ISettingsModule* SettingsModule = FModuleManager::GetModulePtr<ISettingsModule>("Settings");
-
-	if (SettingsModule != nullptr)
-	{
-		SettingsModule->UnregisterSettings("Project", "PixoVR", "Multiplayer");
-	}
 	
 	delete Factory;
 	Factory = NULL;
-}
-
-UPMultiplayerSettings* FPVROMultiplayerModule::GetSettings() const
-{
-	return GetMutableDefault<UPMultiplayerSettings>();
 }
 
 IMPLEMENT_MODULE(FPVROMultiplayerModule, PixoVRMultiplayer);

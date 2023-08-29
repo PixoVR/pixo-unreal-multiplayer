@@ -15,7 +15,7 @@ enum class EPMultiplayerRegions : uint8
 };
 
 UCLASS(config = Game, defaultconfig)
-class PIXOVRMULTIPLAYER_API UPMultiplayerSettings : public UObject
+class UPMultiplayerSettings : public UObject
 {
 	GENERATED_UCLASS_BODY()
 

@@ -18,6 +18,14 @@
 			"EnabledByDefault": true
 		},
 		{
+			"Name": "PixoVRMultiplayerEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		},
+		{
 			"Name": "Agones",
 			"Type": "Runtime",
 			"LoadingPhase": "PreLoadingScreen",

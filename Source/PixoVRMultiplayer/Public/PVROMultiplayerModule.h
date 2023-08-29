@@ -18,7 +18,6 @@ public:
 
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
-	void OnPostEngineInit();
 
 	static inline FPVROMultiplayerModule& Get()
 	{
@@ -29,9 +28,6 @@ public:
 	{
 		return FModuleManager::Get().IsModuleLoaded("PixoVRMultiplayer");
 	}
-
-	/** Getter for internal settings object to support runtime configuration changes */
-	UPMultiplayerSettings* GetSettings() const;
 };
 
 typedef TSharedPtr<FPVROMultiplayerModule, ESPMode::ThreadSafe> FPVROMultiplayerModulePtr;

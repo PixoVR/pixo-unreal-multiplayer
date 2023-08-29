@@ -35,7 +35,6 @@ namespace UnrealBuildTool.Rules
 				new string[]
 				{
 					"Core",
-                    "Settings",
                     "HTTP",
 					"Json",
 					"JsonUtilities",
@@ -58,9 +57,13 @@ namespace UnrealBuildTool.Rules
 				}
 			);
 
-            if (Target.bBuildEditor)
+            if (Target.bBuildEditor == true)
             {
-                PrivateDependencyModuleNames.Add("UnrealEd");
+                PrivateDependencyModuleNames.AddRange(
+                    new string[] {
+                        "UnrealEd"
+                    }
+                );
             }
 
             if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
