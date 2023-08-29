@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.0",
+	"VersionName": "1.1.0",
 	"FriendlyName": "PixoVR Multiplayer",
 	"Description": "Multiplayer SDK for the PixoVR Platform",
 	"Category": "PixoVR",
@@ -18,9 +18,9 @@
 			"EnabledByDefault": true
 		},
 		{
-			"LoadingPhase": "PreLoadingScreen",
 			"Name": "Agones",
 			"Type": "Runtime",
+			"LoadingPhase": "PreLoadingScreen",
 			"EnabledByDefault": true
 		}
 	],

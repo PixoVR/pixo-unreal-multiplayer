@@ -46,6 +46,9 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FJoinSessionComplete JoinSessionComplete;
 
+	UPROPERTY(BlueprintReadOnly)
+	bool bMultiplayerEnabled;
+
 private:
 
 	UGameInstance* GetGameInstance();

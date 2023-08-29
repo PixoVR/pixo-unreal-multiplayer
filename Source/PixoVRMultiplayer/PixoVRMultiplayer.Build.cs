@@ -35,7 +35,8 @@ namespace UnrealBuildTool.Rules
 				new string[]
 				{
 					"Core",
-					"HTTP",
+                    "Settings",
+                    "HTTP",
 					"Json",
 					"JsonUtilities",
 					"OnlineSubsystemUtils",
