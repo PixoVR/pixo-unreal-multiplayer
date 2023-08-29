@@ -2,10 +2,15 @@
 
 
 #include "PMultiplayerSubsystem.h"
-#include "HeadMountedDisplayFunctionLibrary.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
+#include "Engine/LocalPlayer.h"
+#include "GameFramework/PlayerController.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
+
+#if WITH_EDITOR
+#include "Editor/EditorEngine.h"
+#endif
 
 DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSubsystem, Log, All);
 
@@ -175,11 +180,34 @@ void UPMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoinSes
 
 UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 {
-	UWorld* World = GEngine->GetWorld();
+	if (GEngine == nullptr)
+	{
+		Warn("GEngine is nullptr.");
+		return nullptr;
+	}
+
+	UWorld* World = nullptr;
+	
+#if WITH_EDITOR
+	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
+	if (GIsEditor && EEngine != nullptr)
+	{
+		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
+		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
+	}
+#endif
+
+	if (!GIsEditor && World == nullptr && GEngine != nullptr)
+	{
+		World = GEngine->GetWorld();
+	}
+
 	if (World != nullptr)
 	{
 		return World->GetGameInstance();
 	}
+
+	Warn("World is nullptr.");
 
 	return nullptr;
 }

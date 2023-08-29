@@ -8,6 +8,7 @@
 #include "VoiceInterfaceImpl.h"
 #include "PVROMultiplayerModule.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 
@@ -465,7 +466,7 @@ bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId, FString InUserNam
 		ModuleVersion = InModuleVersion;
 	}
 
-	Log("Finding sessions for Module ID %d with Org ID %d.", UserOrgId, ModuleId);
+	Log("Finding sessions for Module ID %d with Org ID %d.", ModuleId, UserOrgId);
 	if (UserOrgId < 0 || ModuleId < 0)
 	{
 		Error("Invalid OrgId or ModuleId used when finding a session.");
