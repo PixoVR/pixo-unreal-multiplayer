@@ -49,6 +49,9 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	bool bMultiplayerEnabled;
 
+	UPROPERTY(BlueprintReadWrite)
+	bool bAutoJoinSession;
+
 private:
 
 	UGameInstance* GetGameInstance();
@@ -60,7 +63,6 @@ private:
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
 private:
-	bool bAutoJoinSession;
 
 	TSharedPtr<FOnlineSessionSearch> CurrentSearch;
 
