@@ -28,7 +28,7 @@ UPMultiplayerSubsystem::UPMultiplayerSubsystem()
 	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnEndSessionComplete);
 	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnDestroySessionComplete);
 
-	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayer.PMultiplayerSettings"), TEXT("ServerURI"), bMultiplayerEnabled, GGameIni);
+	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayer.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
 }
 
 void UPMultiplayerSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
