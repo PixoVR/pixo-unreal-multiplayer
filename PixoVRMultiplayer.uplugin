@@ -32,6 +32,12 @@
 			"EnabledByDefault": true
 		}
 	],
+	"LocalizationTargets": [
+		{
+			"Name": "PixoVRMultiplayer",
+			"LoadingPolicy": "Always"
+		}
+	],
 	"Plugins": [
 		{
 			"Name": "OnlineSubsystem",

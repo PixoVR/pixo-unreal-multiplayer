@@ -70,11 +70,19 @@ bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId,
 
 	if (GameInstance)
 	{
+		if (!IOnlineSubsystem::IsLoaded())
+		{
+			Warn("Online Subsystem not loaded.");
+		}
+
+		Log("Found game instance.");
 		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
 		{
+			Log("Got the online subsystem.");
 			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
 			if (Session.IsValid())
 			{
+				Log("We have a valid session.");
 				CurrentSearch = MakeShareable(new FOnlineSessionSearch());
 				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), InOrgId, EOnlineComparisonOp::Equals);
 				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), InModuleId, EOnlineComparisonOp::Equals);
@@ -201,7 +209,21 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 
 	if (!GIsEditor && World == nullptr && GEngine != nullptr)
 	{
+		Log("Not in editor. Getting world from GEngine!");
 		World = GEngine->GetWorld();
+	}
+
+	// We've got a fallback here in the case that GEngine's world is null
+	if (World == nullptr)
+	{
+		for (const FWorldContext& WorldContext : GEngine->GetWorldContexts())
+		{
+			if (WorldContext.WorldType == EWorldType::Game)
+			{
+				World = WorldContext.World();
+				break;
+			}
+		}
 	}
 
 	if (World != nullptr)
