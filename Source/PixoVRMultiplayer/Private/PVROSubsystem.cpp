@@ -184,6 +184,7 @@ void static PrintToScreen(int32 Key, float Time, FColor MessageColor, FString Me
 }
 #endif
 
+// TODO: Add a region parse in here, so we can check region changes to override the URL.
 bool FPVROSubsystem::TryLoadConfig()
 {
 	bool bCouldLoad = false;
@@ -209,20 +210,41 @@ bool FPVROSubsystem::TryLoadConfig()
 						Log("%s configuration file version.", bIgnoreVersion ? TEXT("Will ignore") : TEXT("Will not ignore"));
 					}
 
+					bool bContinueLoading = true;
 					if (ParsedConfig.Contains("version") && !bIgnoreVersion)
 					{
 						FString ConfigVersion = ParsedConfig["version"];
 						if (ConfigVersion.Compare(ModuleVersion))
 						{
 							Log("Versions are different. Not loading config.")
-								bCouldLoad = false;
+							bContinueLoading = false;
 						}
 					}
 
-					if (ParsedConfig.Contains("url") && bCouldLoad)
+					if (bContinueLoading)
 					{
-						MultiplayerURL = ParsedConfig["url"];
-						MultiplayerURL.RemoveFromEnd(TEXT("/"));
+						if (ParsedConfig.Contains("region"))
+						{
+							const static UEnum* MultiplayerRegionEnum = StaticEnum<EPMultiplayerRegions>();
+							if (MultiplayerRegionEnum)
+							{
+								FString ConfigRegion = ParsedConfig["region"];
+								int32 RegionEnumIndex = MultiplayerRegionEnum->GetIndexByName(FName(*ConfigRegion));
+								if (RegionEnumIndex >= (int32)EPMultiplayerRegions::INVALID || RegionEnumIndex < 0)
+								{
+									Warn("Region was an invalid value, going to assume it is custom and load the URL provided.");
+									MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
+								}
+
+								MultiplayerRegion = (EPMultiplayerRegions)RegionEnumIndex;
+							}
+						}
+
+						if (ParsedConfig.Contains("url") && MultiplayerRegion == EPMultiplayerRegions::CUSTOM)
+						{
+							MultiplayerURL = ParsedConfig["url"];
+							MultiplayerURL.RemoveFromEnd(TEXT("/"));
+						}
 					}
 				}
 			}
@@ -264,7 +286,8 @@ bool FPVROSubsystem::SaveConfig()
 	bool bCouldSave = true;
 	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
 	
-	FString ConfigContent = "url=" + MultiplayerURL + "\nversion=" + ModuleVersion;
+	FString MultiplayerRegionString = UEnum::GetValueAsString(MultiplayerRegion);
+	FString ConfigContent = "region=" + MultiplayerRegionString + "\nurl=" + MultiplayerURL + "\nversion=" + ModuleVersion;
 
 	if (!FFileHelper::SaveStringToFile(ConfigContent, *SubsystemFilePath))
 	{
@@ -296,13 +319,35 @@ bool FPVROSubsystem::Init()
 
 		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
-		if (!TryLoadConfig())
+		UObject* MultiplayerStaticObject = StaticFindObjectFast(UPackage::StaticClass(), nullptr, FName(TEXT("/Script/PixoVRMultiplayer")), false);
+
+		if (MultiplayerStaticObject != nullptr && !TryLoadConfig())
 		{
 			Log("Config failed to load, defaulting to variables in config.");
-			if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayer.PMultiplayerSettings"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
+
+			FString ServerRegion;
+			if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerRegion"), ServerRegion, GGameIni))
 			{
-				Log("Could not find configuration value in the game ini, checking engine ini as a back up.");
-				if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
+				Warn("Failed to get the Server Region, falling back to custom!");
+				MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
+			}
+			else
+			{
+				const static UEnum* MultiplayerRegionEnum = StaticEnum<EPMultiplayerRegions>();
+				int32 RegionEnumIndex = MultiplayerRegionEnum->GetIndexByName(FName(*ServerRegion));
+				if (MultiplayerRegionEnum->IsValidEnumValue(RegionEnumIndex))
+				{
+					MultiplayerRegion = (EPMultiplayerRegions)RegionEnumIndex;
+				}
+				else
+				{
+					MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
+				}
+			}
+
+			if (MultiplayerRegion == EPMultiplayerRegions::CUSTOM)
+			{
+				if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
 				{
 					Warn("Failed to get the Server URI, falling back to 127.0.0.1.");
 					MultiplayerURL = "127.0.0.1";
@@ -327,6 +372,11 @@ bool FPVROSubsystem::Init()
 				MultiplayerURL = ConnectionString + MultiplayerURL;
 				SaveConfig();
 			}
+		}
+
+		if (MultiplayerRegion != EPMultiplayerRegions::CUSTOM)
+		{
+			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
 		}
 
 		FPVROAsyncTaskManager::ServerURL = MultiplayerURL;

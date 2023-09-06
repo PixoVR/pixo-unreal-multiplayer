@@ -8,6 +8,7 @@
 #include "PVROnlineSession.h"
 #include "MultiplayerWebSocket.h"
 #include "PVROPackage.h"
+#include "PMultiplayerFunctionLibrary.h"
 
 #ifndef PVR_MP_SUBSYSTEM
 #define PVR_MP_SUBSYSTEM FName(TEXT("PIXOVR"))
@@ -74,6 +75,7 @@ PACKAGE_SCOPE:
 	FPVROSubsystem() = delete;
 	explicit FPVROSubsystem(FName InInstanceName) :
 		FOnlineSubsystemImpl(PVR_MP_SUBSYSTEM, InInstanceName),
+		MultiplayerRegion(EPMultiplayerRegions::CUSTOM),
 		MultiplayerURL(TEXT("127.0.0.1")),
 		UserName(TEXT("PixoVR_Player")),
 		UserOrgId(-1),
@@ -86,6 +88,9 @@ PACKAGE_SCOPE:
 		TaskThreadManager(nullptr),
 		TaskThread(nullptr)
 	{}
+
+	// Server region
+	EPMultiplayerRegions MultiplayerRegion;
 
 	// server information
 	FString MultiplayerURL;

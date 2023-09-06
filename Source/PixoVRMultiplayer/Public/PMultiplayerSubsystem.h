@@ -26,6 +26,10 @@ public:
 
 	UPMultiplayerSubsystem();
 
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	virtual void Deinitialize() override;
+
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
 	void SetUserInfo(FString InUserName, int InUserOrgId);
 
@@ -37,6 +41,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
 	bool JoinFirstSession();
+
+	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	void DestroySession();
+
+	UFUNCTION(BlueprintPure, Category = "Multiplayer")
+	int32 GetNetworkVersion();
 
 public:
 	
@@ -62,6 +72,8 @@ private:
 	void OnEndSessionComplete(FName SessionName, bool bWasSuccessful);
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
+	uint32 GetNetworkOverrideVersion();
+
 private:
 
 	TSharedPtr<FOnlineSessionSearch> CurrentSearch;
@@ -76,4 +88,6 @@ private:
 	FDelegateHandle OnStartSessionCompleteDelegateHandle;
 	FDelegateHandle OnEndSessionCompleteDelegateHandle;
 	FDelegateHandle OnDestroySessionCompleteDelegateHandle;
+
+	int32 NetworkVersion;
 };

@@ -13,13 +13,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSettings, Log, All);
 #define Error(pmt, ...) UE_LOG(LogPMultiplayerSettings, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogPMultiplayerSettings, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-const FString MultiplayerRegionURLArray[] = {
-	TEXT("wss://match.apex.pixovr.com/matchmake"),
-	TEXT("wss://match.apex.dev.pixovr.com/matchmake"),
-	TEXT("wss://match.apex.stage.pixovr.com/matchmake"),
-	TEXT("ws://95.177.214.197:30600/matchmaking/matchmake")
-};
-
 UPMultiplayerSettings::UPMultiplayerSettings(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -30,18 +23,7 @@ UPMultiplayerSettings::UPMultiplayerSettings(const FObjectInitializer& ObjectIni
 
 FString UPMultiplayerSettings::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
 {
-	if (MultiplayerServerRegion == EPMultiplayerRegions::CUSTOM)
-	{
-		return ServerURI;
-	}
-
-	int ArrayLength = sizeof(MultiplayerRegionURLArray) / sizeof(FString);
-	if ((int)ServerRegion >= ArrayLength)
-	{
-		return TEXT("");
-	}
-
-	return MultiplayerRegionURLArray[(int)ServerRegion];
+	return UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerServerRegion);
 }
 
 #if WITH_EDITORONLY_DATA

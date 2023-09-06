@@ -145,13 +145,15 @@ private:
 	 */
 	bool IsHost(const FNamedOnlineSession& Session) const;
 
+private:
+
+	TArray<FNamedOnlineSession> Sessions;
+
 PACKAGE_SCOPE:
 
 	TSharedPtr<FUniqueNetIdPixoVR> GameServerPixoVRId;
 
 	mutable FCriticalSection SessionLock;
-
-	TArray<FNamedOnlineSession> Sessions;
 
 	TSharedPtr<FOnlineSessionSearch> CurrentSessionSearch;
 

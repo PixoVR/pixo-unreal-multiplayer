@@ -2,17 +2,8 @@
 
 #pragma once
 
+#include "PMultiplayerFunctionLibrary.h"
 #include "PMultiplayerSettings.generated.h"
-
-UENUM(BlueprintType)
-enum class EPMultiplayerRegions : uint8
-{
-	NA_PRODUCTION = 0 UMETA(DisplayName = "NA - Production"),
-	NA_DEVELOPMENT UMETA(DisplayName = "NA - Development"),
-	NA_STAGING UMETA(DisplayName = "NA - Staging"),
-	SA_PRODUCTION UMETA(DisplayName = "SA - Production"),
-	CUSTOM UMETA(DisplayName = "Custom"),
-};
 
 UCLASS(config = Game, defaultconfig)
 class UPMultiplayerSettings : public UObject
@@ -38,6 +29,13 @@ public:
 	*/
 	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
 	bool bIsMultiplayerEnabled;
+
+	/** ServerMatchVersion, a general version number that the client and
+		servers use to ensure they are compatible with each other. Will 
+		require manual changes to ensure it doesn't break.
+	*/
+	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Server Match Version"))
+	uint32 ServerMatchVersion;
 
 #if WITH_EDITORONLY_DATA
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;

@@ -28,7 +28,35 @@ UPMultiplayerSubsystem::UPMultiplayerSubsystem()
 	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnEndSessionComplete);
 	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnDestroySessionComplete);
 
-	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayer.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
+	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
+	GConfig->GetInt(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerMatchVersion"), NetworkVersion, GGameIni);
+	if (NetworkVersion < 0)
+	{
+		Error("Your network version is less than 0, just defaulting to 0.");
+		NetworkVersion = 0;
+	}
+
+	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPMultiplayerSubsystem::GetNetworkOverrideVersion);
+}
+
+int32 UPMultiplayerSubsystem::GetNetworkVersion()
+{
+	return NetworkVersion;
+}
+
+uint32 UPMultiplayerSubsystem::GetNetworkOverrideVersion()
+{
+	return (uint32)NetworkVersion;
+}
+
+void UPMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+
+}
+
+void UPMultiplayerSubsystem::Deinitialize()
+{
+	DestroySession();
 }
 
 void UPMultiplayerSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
@@ -74,6 +102,9 @@ bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId,
 		{
 			Warn("Online Subsystem not loaded.");
 		}
+
+		// We can remove this to make it optional.
+		DestroySession();
 
 		Log("Found game instance.");
 		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
@@ -238,12 +269,48 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 
 void UPMultiplayerSubsystem::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
 {
+	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
+	if (OnlineSub)
+	{
+		IOnlineSessionPtr Sessions = OnlineSub->GetSessionInterface();
+		if (Sessions.IsValid())
+		{
+			Sessions->ClearOnStartSessionCompleteDelegate_Handle(OnStartSessionCompleteDelegateHandle);
+			Sessions->ClearOnEndSessionCompleteDelegate_Handle(OnEndSessionCompleteDelegateHandle);
+			Sessions->ClearOnDestroySessionCompleteDelegate_Handle(OnDestroySessionCompleteDelegateHandle);
+		}
+	}
+}
 
+void UPMultiplayerSubsystem::DestroySession()
+{
+	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
+	if (OnlineSub)
+	{
+		IOnlineSessionPtr Sessions = (OnlineSub != NULL) ? OnlineSub->GetSessionInterface() : NULL;
+		if (Sessions.IsValid())
+		{
+			OnDestroySessionCompleteDelegateHandle = Sessions->AddOnDestroySessionCompleteDelegate_Handle(OnDestroySessionCompleteDelegate);
+			Sessions->DestroySession(NAME_GameSession);
+		}
+	}
 }
 
 void UPMultiplayerSubsystem::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
 {
-
+	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
+	if (OnlineSub)
+	{
+		IOnlineSessionPtr Sessions = OnlineSub->GetSessionInterface();
+		if (Sessions.IsValid())
+		{
+			Sessions->ClearOnStartSessionCompleteDelegate_Handle(OnFindSessionsCompleteDelegateHandle);
+			Sessions->ClearOnStartSessionCompleteDelegate_Handle(OnJoinSessionCompleteDelegateHandle);
+			Sessions->ClearOnStartSessionCompleteDelegate_Handle(OnStartSessionCompleteDelegateHandle);
+			Sessions->ClearOnEndSessionCompleteDelegate_Handle(OnEndSessionCompleteDelegateHandle);
+			Sessions->ClearOnDestroySessionCompleteDelegate_Handle(OnDestroySessionCompleteDelegateHandle);
+		}
+	}
 }
 
 #undef Fatal
