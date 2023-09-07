@@ -10,6 +10,17 @@ static const FString MultiplayerRegionURLArray[] = {
 	TEXT("ws://95.177.214.197:30600/matchmaking/matchmake")
 };
 
+static TMap<FString, EPMultiplayerRegions> MultiplayerServerRegions;
+
+UPMultiplayerFunctionLibrary::UPMultiplayerFunctionLibrary()
+{
+	MultiplayerServerRegions.Add("NA-Prod", EPMultiplayerRegions::NA_PRODUCTION);
+	MultiplayerServerRegions.Add("NA-Dev", EPMultiplayerRegions::NA_DEVELOPMENT);
+	MultiplayerServerRegions.Add("NA-Stage", EPMultiplayerRegions::NA_STAGING);
+	MultiplayerServerRegions.Add("SA-Prod", EPMultiplayerRegions::SA_PRODUCTION);
+	MultiplayerServerRegions.Add("Custom", EPMultiplayerRegions::CUSTOM);
+}
+
 FString UPMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
 {
 	if (MultiplayerServerRegion == EPMultiplayerRegions::CUSTOM)
@@ -26,4 +37,27 @@ FString UPMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions Mult
 	}
 
 	return MultiplayerRegionURLArray[(int)MultiplayerServerRegion];
+}
+
+EPMultiplayerRegions UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(FString EnumString)
+{
+	if (MultiplayerServerRegions.Contains(EnumString))
+	{
+		return MultiplayerServerRegions[EnumString];
+	}
+
+	return EPMultiplayerRegions::INVALID;
+}
+
+FString UPMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum)
+{
+	for (TPair<FString, EPMultiplayerRegions> MapPair : MultiplayerServerRegions)
+	{
+		if (MapPair.Value == Enum)
+		{
+			return MapPair.Key;
+		}
+	}
+
+	return TEXT("INVALID");
 }

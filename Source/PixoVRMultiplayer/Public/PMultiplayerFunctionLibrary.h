@@ -26,5 +26,12 @@ class PIXOVRMULTIPLAYER_API UPMultiplayerFunctionLibrary : public UBlueprintFunc
 	GENERATED_BODY()
 	
 public:
+
+	UPMultiplayerFunctionLibrary();
+
 	static FString ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion);
+
+	static EPMultiplayerRegions GetMultiplayerRegionFromString(FString EnumString);
+
+	static FString GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum);
 };

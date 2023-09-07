@@ -225,18 +225,14 @@ bool FPVROSubsystem::TryLoadConfig()
 					{
 						if (ParsedConfig.Contains("region"))
 						{
-							const static UEnum* MultiplayerRegionEnum = StaticEnum<EPMultiplayerRegions>();
-							if (MultiplayerRegionEnum)
-							{
-								FString ConfigRegion = ParsedConfig["region"];
-								int32 RegionEnumIndex = MultiplayerRegionEnum->GetIndexByName(FName(*ConfigRegion));
-								if (RegionEnumIndex >= (int32)EPMultiplayerRegions::INVALID || RegionEnumIndex < 0)
-								{
-									Warn("Region was an invalid value, going to assume it is custom and load the URL provided.");
-									MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
-								}
+							FString ConfigRegion = ParsedConfig["region"];
 
-								MultiplayerRegion = (EPMultiplayerRegions)RegionEnumIndex;
+							MultiplayerRegion = UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ConfigRegion);
+
+							if (MultiplayerRegion == EPMultiplayerRegions::INVALID)
+							{
+								Warn("Region was an invalid value, going to assume it is custom and load the URL provided.");
+								MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
 							}
 						}
 
@@ -286,7 +282,7 @@ bool FPVROSubsystem::SaveConfig()
 	bool bCouldSave = true;
 	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
 	
-	FString MultiplayerRegionString = UEnum::GetValueAsString(MultiplayerRegion);
+	FString MultiplayerRegionString = UPMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(MultiplayerRegion);
 	FString ConfigContent = "region=" + MultiplayerRegionString + "\nurl=" + MultiplayerURL + "\nversion=" + ModuleVersion;
 
 	if (!FFileHelper::SaveStringToFile(ConfigContent, *SubsystemFilePath))
@@ -319,9 +315,7 @@ bool FPVROSubsystem::Init()
 
 		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
-		UObject* MultiplayerStaticObject = StaticFindObjectFast(UPackage::StaticClass(), nullptr, FName(TEXT("/Script/PixoVRMultiplayer")), false);
-
-		if (MultiplayerStaticObject != nullptr && !TryLoadConfig())
+		if (!TryLoadConfig())
 		{
 			Log("Config failed to load, defaulting to variables in config.");
 
