@@ -315,57 +315,57 @@ bool FPVROSubsystem::Init()
 
 		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
-		if (!TryLoadConfig())
+		bool ConfigLoaded = TryLoadConfig();
+
+		if (ConfigLoaded)
 		{
 			Log("Config failed to load, defaulting to variables in config.");
+		}
 
-			FString ServerRegion;
-			if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerRegion"), ServerRegion, GGameIni))
+		FString ServerRegion;
+		EPMultiplayerRegions ConfigRegionEnum;
+		if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerRegion"), ServerRegion, GGameIni))
+		{
+			Warn("Failed to get the Server Region, falling back to custom!");
+			ConfigRegionEnum = EPMultiplayerRegions::CUSTOM;
+		}
+		else
+		{
+			ConfigRegionEnum = UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ServerRegion);
+			if (ConfigRegionEnum == EPMultiplayerRegions::INVALID)
 			{
-				Warn("Failed to get the Server Region, falling back to custom!");
-				MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
+				ConfigRegionEnum = EPMultiplayerRegions::CUSTOM;
 			}
-			else
+		}
+
+		if (ConfigRegionEnum != MultiplayerRegion)
+		{
+			MultiplayerRegion = ConfigRegionEnum;
+			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
+		}
+
+		if (!ConfigLoaded)
+		{
+			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
+		}
+
+		Warn("Multiplayer url is %s.", *MultiplayerURL);
+
+		if (!MultiplayerURL.IsEmpty())
+		{
+			FString ConnectionString = "wss://";
+			if (MultiplayerURL.Contains(TEXT("ws://")))
 			{
-				const static UEnum* MultiplayerRegionEnum = StaticEnum<EPMultiplayerRegions>();
-				int32 RegionEnumIndex = MultiplayerRegionEnum->GetIndexByName(FName(*ServerRegion));
-				if (MultiplayerRegionEnum->IsValidEnumValue(RegionEnumIndex))
-				{
-					MultiplayerRegion = (EPMultiplayerRegions)RegionEnumIndex;
-				}
-				else
-				{
-					MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
-				}
+				ConnectionString = "ws://";
+				Warn("This looks to be a normal web socket. Make sure you use this only for testing.");
 			}
 
-			if (MultiplayerRegion == EPMultiplayerRegions::CUSTOM)
-			{
-				if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerURI"), MultiplayerURL, GGameIni))
-				{
-					Warn("Failed to get the Server URI, falling back to 127.0.0.1.");
-					MultiplayerURL = "127.0.0.1";
-				}
-			}
+			MultiplayerURL.RemoveFromStart(ConnectionString);
+			MultiplayerURL.RemoveFromStart(TEXT("https://"));
+			MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
-			Warn("Multiplayer url is %s.", *MultiplayerURL);
-
-			if (!MultiplayerURL.IsEmpty())
-			{
-				FString ConnectionString = "wss://";
-				if (MultiplayerURL.Contains(TEXT("ws://")))
-				{
-					ConnectionString = "ws://";
-					Warn("This looks to be a normal web socket. Make sure you use this only for testing.");
-				}
-
-				MultiplayerURL.RemoveFromStart(ConnectionString);
-				MultiplayerURL.RemoveFromStart(TEXT("https://"));
-				MultiplayerURL.RemoveFromEnd(TEXT("/"));
-
-				MultiplayerURL = ConnectionString + MultiplayerURL;
-				SaveConfig();
-			}
+			MultiplayerURL = ConnectionString + MultiplayerURL;
+			SaveConfig();
 		}
 
 		if (MultiplayerRegion != EPMultiplayerRegions::CUSTOM)

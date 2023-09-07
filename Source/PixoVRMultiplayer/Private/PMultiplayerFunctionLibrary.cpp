@@ -14,11 +14,11 @@ static TMap<FString, EPMultiplayerRegions> MultiplayerServerRegions;
 
 UPMultiplayerFunctionLibrary::UPMultiplayerFunctionLibrary()
 {
-	MultiplayerServerRegions.Add("NA-Prod", EPMultiplayerRegions::NA_PRODUCTION);
-	MultiplayerServerRegions.Add("NA-Dev", EPMultiplayerRegions::NA_DEVELOPMENT);
-	MultiplayerServerRegions.Add("NA-Stage", EPMultiplayerRegions::NA_STAGING);
-	MultiplayerServerRegions.Add("SA-Prod", EPMultiplayerRegions::SA_PRODUCTION);
-	MultiplayerServerRegions.Add("Custom", EPMultiplayerRegions::CUSTOM);
+	MultiplayerServerRegions.Add("NA_PRODUCTION", EPMultiplayerRegions::NA_PRODUCTION);
+	MultiplayerServerRegions.Add("NA_DEVELOPMENT", EPMultiplayerRegions::NA_DEVELOPMENT);
+	MultiplayerServerRegions.Add("NA_STAGING", EPMultiplayerRegions::NA_STAGING);
+	MultiplayerServerRegions.Add("SA_PRODUCTION", EPMultiplayerRegions::SA_PRODUCTION);
+	MultiplayerServerRegions.Add("CUSTOM", EPMultiplayerRegions::CUSTOM);
 }
 
 FString UPMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
