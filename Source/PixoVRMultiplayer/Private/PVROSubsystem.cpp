@@ -315,13 +315,6 @@ bool FPVROSubsystem::Init()
 
 		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
 
-		bool ConfigLoaded = TryLoadConfig();
-
-		if (ConfigLoaded)
-		{
-			Log("Config failed to load, defaulting to variables in config.");
-		}
-
 		FString ServerRegion;
 		EPMultiplayerRegions ConfigRegionEnum;
 		if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerRegion"), ServerRegion, GGameIni))
@@ -338,22 +331,16 @@ bool FPVROSubsystem::Init()
 			}
 		}
 
-		if (ConfigRegionEnum != MultiplayerRegion)
-		{
-			MultiplayerRegion = ConfigRegionEnum;
-			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
-		}
+		MultiplayerRegion = ConfigRegionEnum;
 
-		if (!ConfigLoaded)
-		{
-			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
-		}
+		MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
 
 		Warn("Multiplayer url is %s.", *MultiplayerURL);
 
+		FString ConnectionString = "wss://";
 		if (!MultiplayerURL.IsEmpty())
 		{
-			FString ConnectionString = "wss://";
+			ConnectionString = "wss://";
 			if (MultiplayerURL.Contains(TEXT("ws://")))
 			{
 				ConnectionString = "ws://";
@@ -365,13 +352,13 @@ bool FPVROSubsystem::Init()
 			MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
 			MultiplayerURL = ConnectionString + MultiplayerURL;
+#if !UE_EDITOR
 			SaveConfig();
+#endif
 		}
 
-		if (MultiplayerRegion != EPMultiplayerRegions::CUSTOM)
-		{
-			MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
-		}
+		WebSocket.Disconnect();
+		WebSocket.AttemptConnect(MultiplayerURL, ConnectionString);
 
 		FPVROAsyncTaskManager::ServerURL = MultiplayerURL;
 		FPVROAsyncTaskManager::ServerVersion = ModuleVersion;
