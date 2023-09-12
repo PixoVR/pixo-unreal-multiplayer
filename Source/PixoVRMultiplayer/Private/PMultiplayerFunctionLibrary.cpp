@@ -7,7 +7,7 @@ static const FString MultiplayerRegionURLArray[] = {
 	TEXT("wss://match.apex.pixovr.com/matchmake"),
 	TEXT("wss://match.apex.dev.pixovr.com/matchmake"),
 	TEXT("wss://match.apex.stage.pixovr.com/matchmake"),
-	TEXT("ws://matchsa.pixovr.com/matchmaking/matchmake")
+	TEXT("ws://matchsa.pixovr.com:30600/matchmaking/matchmake")
 };
 
 static TMap<FString, EPMultiplayerRegions> MultiplayerServerRegions;
