@@ -30,6 +30,9 @@ UPMultiplayerSubsystem::UPMultiplayerSubsystem()
 
 	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
 	GConfig->GetInt(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerMatchVersion"), NetworkVersion, GGameIni);
+	
+	Log("Loaded Network Version is %d.", NetworkVersion);
+
 	if (NetworkVersion < 0)
 	{
 		Error("Your network version is less than 0, just defaulting to 0.");

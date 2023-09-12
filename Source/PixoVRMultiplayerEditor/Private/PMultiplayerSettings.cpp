@@ -2,7 +2,7 @@
 
 #include "PMultiplayerSettings.h"
 
-#if WITH_EDITORONLY_DATA
+#if WITH_EDITOR
 #include "GeneralProjectSettings.h"
 #endif
 
@@ -26,9 +26,9 @@ FString UPMultiplayerSettings::ResolveRegionURL(EPMultiplayerRegions Multiplayer
 	return UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerServerRegion);
 }
 
-#if WITH_EDITORONLY_DATA
 void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
 {
+#if WITH_EDITOR
 	if (PropertyChangedEvent.Property != nullptr)
 	{
 		const FName PropertyName(PropertyChangedEvent.Property->GetFName());
@@ -45,10 +45,15 @@ void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& Proper
 			}
 		}
 	}
+#endif
+	if (PropertyChangedEvent.ChangeType != EPropertyChangeType::Interactive)
+	{
+		SaveConfig();
+	}
+
 	Super::PostEditChangeProperty(PropertyChangedEvent);
 }
 
-#endif
 
 #undef Fatal
 #undef Error
