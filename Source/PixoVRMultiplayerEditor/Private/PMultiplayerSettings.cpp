@@ -49,6 +49,7 @@ void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& Proper
 	if (PropertyChangedEvent.ChangeType != EPropertyChangeType::Interactive)
 	{
 		SaveConfig();
+		GConfig->Flush(true);
 	}
 
 	Super::PostEditChangeProperty(PropertyChangedEvent);
