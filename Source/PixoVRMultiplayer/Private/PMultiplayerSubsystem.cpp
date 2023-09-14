@@ -49,6 +49,7 @@ int32 UPMultiplayerSubsystem::GetNetworkVersion()
 
 uint32 UPMultiplayerSubsystem::GetNetworkOverrideVersion()
 {
+	Log("Network override version is %d.", NetworkVersion);
 	return (uint32)NetworkVersion;
 }
 
