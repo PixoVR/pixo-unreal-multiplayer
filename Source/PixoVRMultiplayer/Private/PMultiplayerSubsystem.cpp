@@ -39,6 +39,7 @@ UPMultiplayerSubsystem::UPMultiplayerSubsystem()
 		NetworkVersion = 0;
 	}
 
+	FNetworkVersion::InvalidateNetworkChecksum();
 	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPMultiplayerSubsystem::GetNetworkOverrideVersion);
 }
 
