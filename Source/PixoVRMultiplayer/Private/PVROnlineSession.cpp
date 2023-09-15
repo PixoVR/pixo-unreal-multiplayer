@@ -1240,9 +1240,7 @@ TSharedPtr<const FUniqueNetId> FPVROnlineSession::CreateSessionIdFromString(cons
 FString FPVROnlineSession::GetCustomDedicatedServerName() const
 {
 	FString ServerName = TEXT("");
-	if(FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_SERVER_NAME="), ServerName))
-	{
-	}
+	FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_SERVER_NAME="), ServerName);
 
 	return ServerName;
 }

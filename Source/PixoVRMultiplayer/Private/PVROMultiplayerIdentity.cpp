@@ -169,39 +169,6 @@ bool FPVROIdentity::Logout(int32 LocalUserNum)
 
 bool FPVROIdentity::AutoLogin(int32 LocalUserNum)
 {
-	FString LoginStr;
-	FString PasswordStr;
-	FString TypeStr;
-
-	FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), LoginStr);
-	FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), PasswordStr);
-	FParse::Value(FCommandLine::Get(), TEXT("AUTH_TYPE="), TypeStr);
-
-	bool bEnableWarning = LoginStr.Len() > 0 || PasswordStr.Len() > 0 || TypeStr.Len() > 0;
-	
-	if (!LoginStr.IsEmpty())
-	{
-		if (!PasswordStr.IsEmpty())
-		{
-			if (!TypeStr.IsEmpty())
-			{
-				return Login(0, FOnlineAccountCredentials(TypeStr, LoginStr, PasswordStr));
-			}
-			else if (bEnableWarning)
-			{
-				Warn("AutoLogin missing AUTH_TYPE=<type>.");
-			}
-		}
-		else if (bEnableWarning)
-		{
-			Warn("AutoLogin missing AUTH_PASSWORD=<password>.");
-		}
-	}
-	else if (bEnableWarning)
-	{
-		Warn("AutoLogin missing AUTH_LOGIN=<login id>.");
-	}
-
 	return false;
 }
 

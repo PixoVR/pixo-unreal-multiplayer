@@ -39,4 +39,17 @@ struct FMatchDetails
 
     UPROPERTY();
     int ModuleId;
+
+    FMatchDetails() :
+        IPAddress(""),
+        Port(""),
+        SessionName(""),
+        SessionID(""),
+        MapName(""),
+        OwningUserName(""),
+        OrgId(""),
+        ModuleVersion(""),
+        ModuleId(-1)
+    {
+    }
 };
