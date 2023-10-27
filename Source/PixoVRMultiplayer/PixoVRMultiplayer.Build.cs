@@ -2,7 +2,6 @@
 
 using System;
 using System.IO;
-using Microsoft.Extensions.Logging;
 
 using UnrealBuildTool;
 
@@ -12,7 +11,6 @@ namespace UnrealBuildTool.Rules
 	{
 		public PixoVRMultiplayer(ReadOnlyTargetRules Target) : base(Target)
 		{
-			PublicDefinitions.Add("WITH_PIXOVR_LICENSING=0");
 			PrivateDefinitions.Add("PIXOVRMULTIPLAYER_PACKAGE=1");
 			PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 

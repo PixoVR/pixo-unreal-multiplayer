@@ -8,6 +8,10 @@
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
 
+#if ENGINE_MAJOR_VERSION == 4
+#include "Misc/NetworkVersion.h"
+#endif
+
 #if WITH_EDITOR
 #include "Editor/EditorEngine.h"
 #endif
@@ -238,8 +242,12 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
 	if (GIsEditor && EEngine != nullptr)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
 		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
+#else
+		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
+#endif
 	}
 #endif
 
