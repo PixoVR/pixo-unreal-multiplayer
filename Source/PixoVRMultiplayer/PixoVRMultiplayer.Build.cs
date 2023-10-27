@@ -33,7 +33,7 @@ namespace UnrealBuildTool.Rules
 				new string[]
 				{
 					"Core",
-                    "HTTP",
+					"HTTP",
 					"Json",
 					"JsonUtilities",
 					"OnlineSubsystemUtils",
@@ -47,7 +47,7 @@ namespace UnrealBuildTool.Rules
 					"Core",
 					"CoreUObject",
 					"Engine",
-                    "Sockets",
+					"Sockets",
 					"Networking",
 					"OnlineSubsystem",
 					"Json",
@@ -55,20 +55,19 @@ namespace UnrealBuildTool.Rules
 				}
 			);
 
-            if (Target.bBuildEditor == true)
-            {
-                PrivateDependencyModuleNames.AddRange(
-                    new string[] {
-                        "UnrealEd"
-                    }
-                );
-            }
+			if (Target.bBuildEditor == true)
+			{
+				PrivateDependencyModuleNames.AddRange(
+					new string[] {
+						"UnrealEd"
+					}
+				);
+			}
 
-            if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
+			if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
 			{
 				PublicDependencyModuleNames.AddRange(
-					new string[]
-					{
+					new string[] {
 						"OnlineBase",
 					}
 				);

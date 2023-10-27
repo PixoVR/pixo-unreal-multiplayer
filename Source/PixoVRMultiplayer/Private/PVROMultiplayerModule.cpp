@@ -10,7 +10,7 @@
 
 #define LOCTEXT_NAMESPACE "PixoVRMultiplayer"
 
-DEFINE_LOG_CATEGORY_STATIC(LogPixoVRMultiplayer, Log, All);
+DEFINE_LOG_CATEGORY(LogPixoVRMultiplayer);
 
 #define Log(pmt, ...) UE_LOG(LogPixoVRMultiplayer, Log, TEXT(pmt), ##__VA_ARGS__)
 #define Warn(pmt, ...) UE_LOG(LogPixoVRMultiplayer, Warning, TEXT(pmt), ##__VA_ARGS__)
