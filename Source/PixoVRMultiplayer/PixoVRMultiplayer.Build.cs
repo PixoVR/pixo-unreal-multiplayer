@@ -36,21 +36,21 @@ namespace UnrealBuildTool.Rules
 					"HTTP",
 					"Json",
 					"JsonUtilities",
+					"OnlineSubsystem",
 					"OnlineSubsystemUtils",
-					"Agones"
+					"Agones",
+					"PixoPlatformCore",
+					"PixoAuth",
 					// ... add other public dependencies that you statically link with here ...
 				}
 			);
 
 			PrivateDependencyModuleNames.AddRange(
 				new string[] {
-					"Core",
 					"CoreUObject",
 					"Engine",
 					"Sockets",
 					"Networking",
-					"OnlineSubsystem",
-					"Json",
 					"WebSockets"
 				}
 			);

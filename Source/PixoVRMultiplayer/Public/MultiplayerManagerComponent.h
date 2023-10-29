@@ -22,6 +22,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	UAgonesComponent* AgonesSDK;
+	class UPPlatformCoreSettings* PlatformSettings;
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;

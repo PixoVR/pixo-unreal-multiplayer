@@ -48,7 +48,15 @@
 			"Enabled": true
 		},
 		{
-			"Name": "ApexSDK",
+			"Name": "PixoPlatformCore",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoAuth",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoDataReporting",
 			"Enabled": true
 		}
 	]
