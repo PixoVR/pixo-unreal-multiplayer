@@ -40,6 +40,10 @@
 	],
 	"Plugins": [
 		{
+			"Name": "PixoCore",
+			"Enabled": true
+		},
+		{
 			"Name": "OnlineSubsystem",
 			"Enabled": true
 		},
