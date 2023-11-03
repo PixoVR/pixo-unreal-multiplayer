@@ -8,6 +8,10 @@
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
 
+#if ENGINE_MAJOR_VERSION == 4
+#include "Misc/NetworkVersion.h"
+#endif
+
 #if WITH_EDITOR
 #include "Editor/EditorEngine.h"
 #endif
@@ -62,30 +66,6 @@ void UPMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 void UPMultiplayerSubsystem::Deinitialize()
 {
 	DestroySession();
-}
-
-void UPMultiplayerSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetUserInfo(InUserName, InUserOrgId);
-		}
-	}
-}
-
-void UPMultiplayerSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetModuleInfo(InModuleId, InModuleVersion);
-		}
-	}
 }
 
 bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
@@ -238,8 +218,12 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
 	if (GIsEditor && EEngine != nullptr)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
 		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
+#else
+		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
+#endif
 	}
 #endif
 

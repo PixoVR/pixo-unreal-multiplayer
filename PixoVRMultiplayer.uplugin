@@ -50,6 +50,18 @@
 		{
 			"Name": "OnlineSubsystemUtils",
 			"Enabled": true
+		},
+		{
+			"Name": "PixoPlatformCore",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoAuth",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoDataReporting",
+			"Enabled": true
 		}
 	]
 }

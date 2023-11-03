@@ -31,12 +31,6 @@ public:
 	virtual void Deinitialize() override;
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void SetUserInfo(FString InUserName, int InUserOrgId);
-
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void SetModuleInfo(int InModuleId, FString InModuleVersion);
-
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
 	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer")

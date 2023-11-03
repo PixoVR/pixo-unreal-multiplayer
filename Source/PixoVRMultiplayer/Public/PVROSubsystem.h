@@ -38,7 +38,7 @@ public:
 	virtual IOnlineUserCloudPtr GetUserCloudInterface() const override;
 	virtual IOnlineEntitlementsPtr GetEntitlementsInterface() const override;
 	virtual IOnlineLeaderboardsPtr GetLeaderboardsInterface() const override;
-	virtual IOnlineVoicePtr GetVoiceInterface() const override;
+	virtual IOnlineVoicePtr GetVoiceInterface() const override { return nullptr; }
 	virtual IOnlineExternalUIPtr GetExternalUIInterface() const override;	
 	virtual IOnlineTimePtr GetTimeInterface() const override;
 	virtual IOnlineIdentityPtr GetIdentityInterface() const override;
@@ -75,35 +75,17 @@ PACKAGE_SCOPE:
 	FPVROSubsystem() = delete;
 	explicit FPVROSubsystem(FName InInstanceName) :
 		FOnlineSubsystemImpl(PVR_MP_SUBSYSTEM, InInstanceName),
-		MultiplayerRegion(EPMultiplayerRegions::CUSTOM),
+		PlatformSettings(nullptr),
 		MultiplayerURL(TEXT("127.0.0.1")),
-		UserName(TEXT("PixoVR_Player")),
-		UserOrgId(-1),
-		ModuleId(-1),
-		ModuleVersion("1.23.45"),
 		SessionInterface(nullptr),
-		IdentityInterface(nullptr),
-		VoiceInterface(nullptr),
-		bVoiceInterfaceInitialized(false),
-		TaskThreadManager(nullptr),
-		TaskThread(nullptr)
+		IdentityInterface(nullptr)
 	{}
 
-	// Server region
-	EPMultiplayerRegions MultiplayerRegion;
+	// Pixo Platform Settings!
+	class UPPlatformCoreSettings* PlatformSettings;
 
-	// server information
 	FString MultiplayerURL;
-
-	// user information
-	FString UserName;
-
-	int UserOrgId;
-
-	// module information
-	int ModuleId;
-
-	FString ModuleVersion;
+	FString CurrentSessionToken;
 
 	MultiplayerWebSocket WebSocket;
 
@@ -113,35 +95,15 @@ private:
 
 	FPVROIdentityPtr IdentityInterface;
 
-	mutable FOnlineVoiceImplPtr VoiceInterface;
-
-	mutable bool bVoiceInterfaceInitialized;
-
-	class FPVROAsyncTaskManager* TaskThreadManager;
-
-	class FRunnableThread* TaskThread;
-
-	static FThreadSafeCounter TaskCounter;
-
 public:
 
-	void QueueAsyncTask(class FOnlineAsyncTask* AsyncTask);
-
-	void SetUserInfo(FString InUserName, int InUserOrgId);
-
-	void SetModuleInfo(int InModuleId, FString InModuleVersion);
-	
 	bool ConnectWebsocket();
 
-	bool FindSessions(int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
+	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 
 private:
 
-	bool TryLoadConfig();
-
-	bool ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues);
-
-	bool SaveConfig();
+	void UpdateSettings(UPPlatformCoreSettings* InSettings);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;
