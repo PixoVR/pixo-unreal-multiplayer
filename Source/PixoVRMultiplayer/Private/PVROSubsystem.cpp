@@ -1,17 +1,20 @@
 // Copyright(c) 2023 PixoVR, LLC. All Rights Reserved.
 
 #include "PVROSubsystem.h"
-#include "HAL/RunnableThread.h"
 #include "PVROAsyncTaskManager.h"
 #include "PVROnlineSession.h"
 #include "PVROMultiplayerIdentity.h"
-#include "VoiceInterfaceImpl.h"
 #include "PVROMultiplayerModule.h"
+
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
+#include "PixoAuth.h"
+
+#include "HAL/RunnableThread.h"
+#include "VoiceInterfaceImpl.h"
+
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
-#include "PPlatformCore.h"
-#include "PPlatformCoreSettings.h"
-#include "PixoAuth.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 
@@ -156,14 +159,14 @@ void static PrintToScreen(int32 Key, float Time, FColor MessageColor, FString Me
 
 bool FPVROSubsystem::Init()
 {
-	if (FPPlatformCoreModule::IsAvailable() && PlatformSettings == nullptr)
+	if (FPixoConfigModule::IsAvailable() && PlatformSettings == nullptr)
 	{
-		PlatformSettings = FPPlatformCoreModule::Get().GetSettings();
+		PlatformSettings = FPixoConfigModule::Get().GetSettings();
 	}
 
 	check(PlatformSettings);
 
-	PlatformSettings->OnStaticSettingsChanged.AddLambda([&](UPPlatformCoreSettings* UpdatedSettings) -> void {
+	PlatformSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
 		UpdateSettings(UpdatedSettings);
 	});
 
@@ -197,7 +200,7 @@ bool FPVROSubsystem::Init()
 	return true;
 }
 
-void FPVROSubsystem::UpdateSettings(UPPlatformCoreSettings* InSettings)
+void FPVROSubsystem::UpdateSettings(UPixoConfigSettings* InSettings)
 {
 	MultiplayerURL = InSettings->MatchmakingURL;
 

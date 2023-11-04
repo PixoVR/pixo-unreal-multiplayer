@@ -28,28 +28,28 @@ protected:
 
 public:
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnFindSessionsStart OnFindSessionsStart;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnFindSessionsComplete OnFindSessionsComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnCancelFindSessionsComplete OnCancelFindSessionsComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnJoinSessionStart OnJoinSessionStart;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnJoinSessionComplete OnJoinSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnStartSessionComplete OnStartSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnEndSessionComplete OnEndSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Multiplayer Content|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
 	FBlueprintOnDestroySessionComplete OnDestroySessionComplete;
 
 private:

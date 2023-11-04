@@ -5,10 +5,12 @@
 #include "CoreMinimal.h"
 #include "OnlineSubsystemImpl.h"
 #include "HAL/ThreadSafeCounter.h"
-#include "PVROnlineSession.h"
+
 #include "MultiplayerWebSocket.h"
-#include "PVROPackage.h"
 #include "PMultiplayerFunctionLibrary.h"
+
+#include "PVROnlineSession.h"
+#include "PVROPackage.h"
 
 #ifndef PVR_MP_SUBSYSTEM
 #define PVR_MP_SUBSYSTEM FName(TEXT("PIXOVR"))
@@ -82,7 +84,7 @@ PACKAGE_SCOPE:
 	{}
 
 	// Pixo Platform Settings!
-	class UPPlatformCoreSettings* PlatformSettings;
+	class UPixoConfigSettings* PlatformSettings;
 
 	FString MultiplayerURL;
 	FString CurrentSessionToken;
@@ -90,20 +92,15 @@ PACKAGE_SCOPE:
 	MultiplayerWebSocket WebSocket;
 
 private:
-
 	FPVROnlineSessionPtr SessionInterface;
-
 	FPVROIdentityPtr IdentityInterface;
 
 public:
-
 	bool ConnectWebsocket();
-
 	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 
 private:
-
-	void UpdateSettings(UPPlatformCoreSettings* InSettings);
+	void UpdateSettings(UPixoConfigSettings* InSettings);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;

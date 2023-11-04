@@ -22,7 +22,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	UAgonesComponent* AgonesSDK;
-	class UPPlatformCoreSettings* PlatformSettings;
+	class UPixoConfigSettings* PlatformSettings;
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
@@ -33,13 +33,13 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	bool bWasMetaDataSet;
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
+	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer | Manager")
 	virtual void OnGameServerChanged(const FGameServerResponse& Response);
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
+	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer | Manager")
 	virtual void OnSessionCreated(FName SessionName, bool bSuccessful);
 
-	UFUNCTION(Category = "Multiplayer | Manager")
+	UFUNCTION(Category = "Pixo Multiplayer | Manager")
 	void OnSetLabelSuccess(const FEmptyResponse& Response);
 
 	UFUNCTION(Category = "Multiplayer | Manager")

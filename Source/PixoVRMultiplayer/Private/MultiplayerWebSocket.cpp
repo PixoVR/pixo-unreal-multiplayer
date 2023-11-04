@@ -48,7 +48,8 @@ bool MultiplayerWebSocket::AttemptConnect(FString Uri, FString Protocol, FString
 		if (WebSocket.IsValid() && WebSocket->IsConnected())
 			WebSocket->Close();
 
-		WebSocket == nullptr;
+		//@malcolm, what is this?  I commented it out!
+		//WebSocket == nullptr;
 	}
 
 	if (WebSocket.IsValid() && WebSocket->IsConnected())

@@ -39,7 +39,7 @@ namespace UnrealBuildTool.Rules
 					"OnlineSubsystem",
 					"OnlineSubsystemUtils",
 					"Agones",
-					"PixoPlatformCore",
+					"PixoConfig",
 					"PixoAuth",
 					// ... add other public dependencies that you statically link with here ...
 				}

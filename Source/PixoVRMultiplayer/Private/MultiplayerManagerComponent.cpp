@@ -3,8 +3,8 @@
 #include "MultiplayerManagerComponent.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
-#include "PPlatformCore.h"
-#include "PPlatformCoreSettings.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogMultiplayerManagerComponent, Verbose, All);
 
@@ -35,9 +35,9 @@ void UMultiplayerManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (FPPlatformCoreModule::IsAvailable())
+	if (FPixoConfigModule::IsAvailable())
 	{
-		PlatformSettings = FPPlatformCoreModule::Get().GetSettings();
+		PlatformSettings = FPixoConfigModule::Get().GetSettings();
 	}
 
 	Log("Are we a server?");

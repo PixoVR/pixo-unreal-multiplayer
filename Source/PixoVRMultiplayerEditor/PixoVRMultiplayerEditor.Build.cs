@@ -16,8 +16,8 @@ namespace UnrealBuildTool.Rules
 				{
 					"Core",
 					"CoreUObject",
-                    "PixoVRMultiplayer"
-                }
+					"PixoVRMultiplayer"
+				}
 			);
 
 			if(Target.bBuildEditor == true)

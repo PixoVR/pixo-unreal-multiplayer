@@ -30,16 +30,16 @@ public:
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer")
 	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer")
 	bool JoinFirstSession();
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer")
 	void DestroySession();
 
-	UFUNCTION(BlueprintPure, Category = "Multiplayer")
+	UFUNCTION(BlueprintPure, Category = "Pixo Multiplayer")
 	int32 GetNetworkVersion();
 
 public:
