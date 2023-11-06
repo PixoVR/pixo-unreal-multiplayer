@@ -83,6 +83,12 @@ void FPVROMultiplayerModule::StartupModule()
 		FModuleManager::Get().LoadModule("OnlineSubsystemUtils");
 	}
 
+	if (!FModuleManager::Get().IsModuleLoaded("PixoConfig"))
+	{
+		Log("PixoConfig module was not loaded. Loading now.");
+		FModuleManager::Get().LoadModule("PixoConfig");
+	}
+
 	TArray<FName> ExistingOnlineSubsystemModules;
 	FModuleManager::Get().FindModules(TEXT("OnlineSubsystem*"), ExistingOnlineSubsystemModules);
 
