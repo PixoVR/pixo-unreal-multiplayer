@@ -176,7 +176,7 @@ bool FPVROSubsystem::Init()
 
 	Log("Server URL is %s", *MultiplayerURL);
 
-	UPixoAuthorizer* AuthorizationSubsystem = GEngine->GetEngineSubsystem<UPixoAuthorizer>();
+	UPixoAuth* AuthorizationSubsystem = GEngine->GetEngineSubsystem<UPixoAuth>();
 
 	check(AuthorizationSubsystem);
 	AuthorizationSubsystem->OnStaticAuthorizationCompleted.AddLambda(
