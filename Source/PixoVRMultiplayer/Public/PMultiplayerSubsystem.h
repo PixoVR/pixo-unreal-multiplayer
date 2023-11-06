@@ -17,7 +17,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FJoinSessionComplete, FName, Sessio
 	UPixoMultiplayerSubsystem contains functionality to interact with multiplayer 
 	matchmaking and join sessions.
  */
-UCLASS(BlueprintType, Blueprintable)
+UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Multiplayer")
 class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()

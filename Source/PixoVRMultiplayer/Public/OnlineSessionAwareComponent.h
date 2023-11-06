@@ -28,28 +28,28 @@ protected:
 
 public:
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnFindSessionsStart OnFindSessionsStart;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnFindSessionsComplete OnFindSessionsComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnCancelFindSessionsComplete OnCancelFindSessionsComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnJoinSessionStart OnJoinSessionStart;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnJoinSessionComplete OnJoinSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnStartSessionComplete OnStartSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnEndSessionComplete OnEndSessionComplete;
 
-	UPROPERTY(BlueprintAssignable, Category = "Pixo Multplayer|Online Session Aware|Component")
+	UPROPERTY(BlueprintAssignable, Category = "PixoVR|Multplayer|Online Session Aware")
 	FBlueprintOnDestroySessionComplete OnDestroySessionComplete;
 
 private:
