@@ -11,35 +11,35 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FFindSessionsComplete, bool, Succes
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FJoinSessionComplete, FName, SessionName, bool, Success);
 
 /**
-	\class UPMultiplayerSubsystem
+	\class UPixoMultiplayerSubsystem
 	\brief A subsystem that contains functionality for matchmaking and multiplayer.
 
-	UPMultiplayerSubsystem contains functionality to interact with multiplayer 
+	UPixoMultiplayerSubsystem contains functionality to interact with multiplayer 
 	matchmaking and join sessions.
  */
 UCLASS(BlueprintType, Blueprintable)
-class PIXOVRMULTIPLAYER_API UPMultiplayerSubsystem : public UGameInstanceSubsystem
+class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 
 public:
 
-	UPMultiplayerSubsystem();
+	UPixoMultiplayerSubsystem();
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool JoinFirstSession();
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	void DestroySession();
 
-	UFUNCTION(BlueprintPure, Category = "PixoVR Multiplayer")
+	UFUNCTION(BlueprintPure, Category = "PixoVR|Multiplayer")
 	int32 GetNetworkVersion();
 
 public:

@@ -33,15 +33,15 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	bool bWasMetaDataSet;
 
-	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer | Manager")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer|Manager")
 	virtual void OnGameServerChanged(const FGameServerResponse& Response);
 
-	UFUNCTION(BlueprintCallable, Category = "Pixo Multiplayer | Manager")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer|Manager")
 	virtual void OnSessionCreated(FName SessionName, bool bSuccessful);
 
-	UFUNCTION(Category = "Pixo Multiplayer | Manager")
+	UFUNCTION(Category = "PixoVR|Multiplayer|Manager")
 	void OnSetLabelSuccess(const FEmptyResponse& Response);
 
-	UFUNCTION(Category = "Multiplayer | Manager")
+	UFUNCTION(Category = "PixoVR|Multiplayer|Manager")
 	void OnSetLabelFail(const FAgonesError& Error);
 };
