@@ -1,0 +1,67 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "1.1.0",
+	"FriendlyName": "PixoVR Multiplayer",
+	"Description": "Multiplayer SDK for connecting to the PixoVR Platform API",
+	"Category": "PixoVR",
+	"CreatedBy": "PixoVR",
+	"CreatedByURL": "https://www.pixovr.com",
+	"DocsURL": "https://docs.pixovr.com/Multiplayer-Unreal/",
+	"EnabledByDefault": true,
+	"CanContainContent": false,
+
+	"Modules": [
+		{
+			"Name": "PixoVRMultiplayer",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"EnabledByDefault": true
+		},
+		{
+			"Name": "PixoVRMultiplayerEditor",
+			"Type": "Editor",
+			"LoadingPhase": "Default",
+			"PlatformAllowList": [
+				"Win64"
+			]
+		},
+		{
+			"Name": "Agones",
+			"Type": "Runtime",
+			"LoadingPhase": "PreLoadingScreen",
+			"EnabledByDefault": true
+		}
+	],
+
+	"LocalizationTargets": [
+		{
+			"Name": "PixoVRMultiplayer",
+			"LoadingPolicy": "Always"
+		}
+	],
+
+	"Plugins": [
+		{
+			"Name": "PixoCore",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoAuth",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoDataReporting",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystem",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystemUtils",
+			"Enabled": true
+		}
+	]
+}
+
