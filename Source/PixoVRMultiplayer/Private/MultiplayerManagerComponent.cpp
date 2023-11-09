@@ -3,6 +3,8 @@
 #include "MultiplayerManagerComponent.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogMultiplayerManagerComponent, Verbose, All);
 
@@ -32,6 +34,11 @@ UMultiplayerManagerComponent::UMultiplayerManagerComponent()
 void UMultiplayerManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (FPixoConfigModule::IsAvailable())
+	{
+		PlatformSettings = FPixoConfigModule::Get().GetSettings();
+	}
 
 	Log("Are we a server?");
 #if UE_SERVER
@@ -102,11 +109,7 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 		int ModuleID = 0;
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_ID="), ModuleID))
 		{
-			// OK, we failed to find the module version reading from the terminal. Let's check the ini files.
-			if (GConfig && !GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleID, GEngineIni))
-			{
-				Fatal("No Module ID available.");
-			}
+			ModuleID = PlatformSettings->ModuleId;
 		}
 
 		int OrgID = 0;
@@ -119,11 +122,7 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 		FString ModuleVersion = TEXT("0.1.0");
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_VERSION="), ModuleVersion))
 		{
-			// OK, we failed to find the module version reading from the terminal. Let's check the ApexSDK.
-			if (GConfig && !GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
-			{
-				Fatal("No Module Version available.");
-			}
+			ModuleVersion = PlatformSettings->ModuleVersion;
 		}
 
 		// We won't include OrgID since we're now using Agones to fill that information out for the server.

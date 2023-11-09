@@ -36,13 +36,13 @@ public:
     DECLARE_EVENT_OneParam(MultiplayerWebSocket, FSocketMessageReceived, const FString&);
     FSocketMessageReceived& OnWebSocketMessageReceived() { return SocketMessageReceivedEvent; }
 
-    bool AttemptConnect(FString Uri, FString Protocol = "wss");
+    bool AttemptConnect(FString Uri, FString Protocol = "wss", FString AuthorizationKey = "");
     void Disconnect();
     bool IsWebsocketConnected();
     void RequestMatchMake(int OrgId, int ModuleId);
 
 private:
-    void SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol);
+    void SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol, FString AuthorizationKey);
     void ProcessNextRequest();
     void CleanUpRequests();
 
@@ -66,4 +66,5 @@ private:
 
     FString SocketUri;
     FString SocketProtocol;
+    FString SocketToken;
 };

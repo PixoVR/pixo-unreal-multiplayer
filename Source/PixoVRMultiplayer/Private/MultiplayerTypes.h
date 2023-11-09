@@ -9,47 +9,47 @@
 USTRUCT()
 struct FMatchDetails
 {
-    // "matchDetails":{"IPAddress":"35.193.215.56","Port":"7020","SessionName":"","SessionID":"",
-    //                  "MapName":"","OwningUserName":"","OrgId":20,"ModuleVersion":"","ModuleID":17}
-    GENERATED_BODY();
+	// "matchDetails":{"IPAddress":"35.193.215.56","Port":"7020","SessionName":"","SessionID":"",
+	//                  "MapName":"","OwningUserName":"","OrgId":20,"ModuleVersion":"","ModuleID":17}
+	GENERATED_BODY();
 
-    UPROPERTY();
-    FString IPAddress;
+	UPROPERTY();
+	FString IPAddress;
 
-    UPROPERTY();
-    FString Port;
+	UPROPERTY();
+	FString Port;
 
-    UPROPERTY();
-    FString SessionName;
+	UPROPERTY();
+	FString SessionName;
 
-    UPROPERTY();
-    FString SessionID;
+	UPROPERTY();
+	FString SessionID;
 
-    UPROPERTY();
-    FString MapName;
+	UPROPERTY();
+	FString MapName;
 
-    UPROPERTY();
-    FString OwningUserName;
+	UPROPERTY();
+	FString OwningUserName;
 
-    UPROPERTY();
-    FString OrgId;
+	UPROPERTY();
+	FString OrgId;
 
-    UPROPERTY();
-    FString ModuleVersion;
+	UPROPERTY();
+	FString ModuleVersion;
 
-    UPROPERTY();
-    int ModuleId;
+	UPROPERTY();
+	int ModuleId;
 
-    FMatchDetails() :
-        IPAddress(""),
-        Port(""),
-        SessionName(""),
-        SessionID(""),
-        MapName(""),
-        OwningUserName(""),
-        OrgId(""),
-        ModuleVersion(""),
-        ModuleId(-1)
-    {
-    }
+	FMatchDetails() :
+		IPAddress(""),
+		Port(""),
+		SessionName(""),
+		SessionID(""),
+		MapName(""),
+		OwningUserName(""),
+		OrgId(""),
+		ModuleVersion(""),
+		ModuleId(-1)
+	{
+	}
 };

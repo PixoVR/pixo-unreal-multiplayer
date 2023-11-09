@@ -652,14 +652,8 @@ uint32 FPVROnlineSession::FindInternetSession(const TSharedRef<FOnlineSessionSea
 {
 	uint32 Return = PVRO_IO_PENDING;
 
-	int32 OrgId = -1, ModuleId = -1;
-	FString ModuleVersion, UserName;
-	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), OrgId);
-	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("ModuleID")), ModuleId);
-	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ModuleVersion")), ModuleVersion);
-	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserName")), UserName);
 	// TODO: Add it to accept search settings
-	if (!Subsystem->FindSessions(OrgId, ModuleId, UserName, ModuleVersion))
+	if (!Subsystem->FindSessions(SearchSettings))
 	{
 		Return = PVRO_FAIL;
 	}

@@ -8,6 +8,10 @@
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
 
+#if ENGINE_MAJOR_VERSION == 4
+#include "Misc/NetworkVersion.h"
+#endif
+
 #if WITH_EDITOR
 #include "Editor/EditorEngine.h"
 #endif
@@ -19,14 +23,14 @@ DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSubsystem, Log, All);
 #define Error(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
-UPMultiplayerSubsystem::UPMultiplayerSubsystem()
+UPixoMultiplayerSubsystem::UPixoMultiplayerSubsystem()
 	: UGameInstanceSubsystem(),
 	bAutoJoinSession(true)
 {
-	OnFindSessionsCompleteDelegate = FOnFindSessionsCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnFindSessionsComplete);
-	OnJoinSessionCompleteDelegate = FOnJoinSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnJoinSessionComplete);
-	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnEndSessionComplete);
-	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPMultiplayerSubsystem::OnDestroySessionComplete);
+	OnFindSessionsCompleteDelegate = FOnFindSessionsCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnFindSessionsComplete);
+	OnJoinSessionCompleteDelegate = FOnJoinSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnJoinSessionComplete);
+	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnEndSessionComplete);
+	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnDestroySessionComplete);
 
 	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
 	GConfig->GetInt(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerMatchVersion"), NetworkVersion, GGameIni);
@@ -40,55 +44,31 @@ UPMultiplayerSubsystem::UPMultiplayerSubsystem()
 	}
 
 	FNetworkVersion::InvalidateNetworkChecksum();
-	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPMultiplayerSubsystem::GetNetworkOverrideVersion);
+	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPixoMultiplayerSubsystem::GetNetworkOverrideVersion);
 }
 
-int32 UPMultiplayerSubsystem::GetNetworkVersion()
+int32 UPixoMultiplayerSubsystem::GetNetworkVersion()
 {
 	return NetworkVersion;
 }
 
-uint32 UPMultiplayerSubsystem::GetNetworkOverrideVersion()
+uint32 UPixoMultiplayerSubsystem::GetNetworkOverrideVersion()
 {
 	Log("Network override version is %d.", NetworkVersion);
 	return (uint32)NetworkVersion;
 }
 
-void UPMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 
 }
 
-void UPMultiplayerSubsystem::Deinitialize()
+void UPixoMultiplayerSubsystem::Deinitialize()
 {
 	DestroySession();
 }
 
-void UPMultiplayerSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetUserInfo(InUserName, InUserOrgId);
-		}
-	}
-}
-
-void UPMultiplayerSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
-{
-	if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-	{
-		FPVROSubsystem* PVROSubsystem = (FPVROSubsystem*)OnlineSubsystem;
-		if (PVROSubsystem)
-		{
-			PVROSubsystem->SetModuleInfo(InModuleId, InModuleVersion);
-		}
-	}
-}
-
-bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
+bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
 {
 	if (CurrentSearch.IsValid())
 	{
@@ -140,7 +120,7 @@ bool UPMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId,
 	return false;
 }
 
-void UPMultiplayerSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
+void UPixoMultiplayerSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 {
 	IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get();
 	if (OnlineSubsystem)
@@ -160,7 +140,7 @@ void UPMultiplayerSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 	}
 }
 
-bool UPMultiplayerSubsystem::JoinFirstSession()
+bool UPixoMultiplayerSubsystem::JoinFirstSession()
 {
 	if (CurrentSearch->SearchResults.Num() > 0)
 	{
@@ -170,7 +150,7 @@ bool UPMultiplayerSubsystem::JoinFirstSession()
 	return false;
 }
 
-bool UPMultiplayerSubsystem::JoinSession(const FOnlineSessionSearchResult& SearchResult)
+bool UPixoMultiplayerSubsystem::JoinSession(const FOnlineSessionSearchResult& SearchResult)
 {
 	bool bResult = false;
 	IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
@@ -191,7 +171,7 @@ bool UPMultiplayerSubsystem::JoinSession(const FOnlineSessionSearchResult& Searc
 	return bResult;
 }
 
-void UPMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
+void UPixoMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoinSessionCompleteResult::Type Result)
 {
 	bool bJoinSuccessful = false;
 	FString URL;
@@ -224,7 +204,7 @@ void UPMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoinSes
 	}
 }
 
-UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
+UGameInstance* UPixoMultiplayerSubsystem::GetGameInstance()
 {
 	if (GEngine == nullptr)
 	{
@@ -238,8 +218,12 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
 	if (GIsEditor && EEngine != nullptr)
 	{
+#if ENGINE_MAJOR_VERSION >= 5
 		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
 		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
+#else
+		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
+#endif
 	}
 #endif
 
@@ -272,7 +256,7 @@ UGameInstance* UPMultiplayerSubsystem::GetGameInstance()
 	return nullptr;
 }
 
-void UPMultiplayerSubsystem::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
+void UPixoMultiplayerSubsystem::OnEndSessionComplete(FName SessionName, bool bWasSuccessful)
 {
 	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
 	if (OnlineSub)
@@ -287,7 +271,7 @@ void UPMultiplayerSubsystem::OnEndSessionComplete(FName SessionName, bool bWasSu
 	}
 }
 
-void UPMultiplayerSubsystem::DestroySession()
+void UPixoMultiplayerSubsystem::DestroySession()
 {
 	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
 	if (OnlineSub)
@@ -301,7 +285,7 @@ void UPMultiplayerSubsystem::DestroySession()
 	}
 }
 
-void UPMultiplayerSubsystem::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
+void UPixoMultiplayerSubsystem::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
 {
 	IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
 	if (OnlineSub)

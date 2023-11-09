@@ -39,21 +39,37 @@ void MultiplayerWebSocket::Disconnect()
 	WebSocket = nullptr;
 }
 
-bool MultiplayerWebSocket::AttemptConnect(FString Uri, FString Protocol)
+bool MultiplayerWebSocket::AttemptConnect(FString Uri, FString Protocol, FString AuthorizationKey)
 {
 	Log("Connecting to websocket at %s", *Uri);
+	if (SocketToken != AuthorizationKey)
+	{
+		SocketToken = AuthorizationKey;
+		if (WebSocket.IsValid() && WebSocket->IsConnected())
+			WebSocket->Close();
+
+		//@malcolm, what is this?  I commented it out!
+		//WebSocket == nullptr;
+	}
+
 	if (WebSocket.IsValid() && WebSocket->IsConnected())
 		return false;
 
 	SocketUri = Uri;
 	SocketProtocol = Protocol;
 
+	if (Protocol.Len() <= 0)
+	{
+		int SchemeSeparatorIndex = SocketUri.Find(TEXT("://"));
+		Protocol = SocketUri.Left(SchemeSeparatorIndex);
+	}
+
 	PendingWebsocketRequests.Empty();
 
 	if (!WebSocket.IsValid())
 	{
 		Log("Setting up the socket.");
-		SetupSocket(WebSocket, Uri, Protocol);
+		SetupSocket(WebSocket, Uri, Protocol, AuthorizationKey);
 	}
 
 	if (WebSocket)
@@ -88,14 +104,16 @@ void MultiplayerWebSocket::RequestMatchMake(int OrgId, int ModuleId)
 	}
 }
 
-void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol)
+void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol, FString AuthorizationKey)
 {
 	//if (!&FWebSocketsModule::Get())
 	//{
 	//	return;
 	//}
-
-	Socket = FWebSocketsModule::Get().CreateWebSocket(Uri, Protocol);
+	
+	TMap<FString, FString> HeaderMap;
+	HeaderMap.Add("Authorization Bearer", AuthorizationKey);
+	Socket = FWebSocketsModule::Get().CreateWebSocket(Uri, Protocol, HeaderMap);
 
 	Socket->OnConnected().AddLambda([&]() -> void {
 		Log("WebSocket connected.");
