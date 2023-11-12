@@ -46,6 +46,10 @@
 		{
 			"Name": "OnlineSubsystemUtils",
 			"Enabled": true
+		},
+		{
+			"Name": "ApexSDK",
+			"Enabled": true
 		}
 	]
 }

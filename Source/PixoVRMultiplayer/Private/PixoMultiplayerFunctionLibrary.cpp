@@ -1,7 +1,8 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "PMultiplayerFunctionLibrary.h"
+#include "PixoMultiplayerFunctionLibrary.h"
+#include "PixoMultiplayerSubsystem.h"
 
 static const FString MultiplayerRegionURLArray[] = {
 	TEXT("wss://match.apex.pixovr.com/matchmake"),
@@ -12,7 +13,7 @@ static const FString MultiplayerRegionURLArray[] = {
 
 static TMap<FString, EPMultiplayerRegions> MultiplayerServerRegions;
 
-UPMultiplayerFunctionLibrary::UPMultiplayerFunctionLibrary()
+UPixoMultiplayerFunctionLibrary::UPixoMultiplayerFunctionLibrary()
 {
 	MultiplayerServerRegions.Add("NA_PRODUCTION", EPMultiplayerRegions::NA_PRODUCTION);
 	MultiplayerServerRegions.Add("NA_DEVELOPMENT", EPMultiplayerRegions::NA_DEVELOPMENT);
@@ -21,7 +22,7 @@ UPMultiplayerFunctionLibrary::UPMultiplayerFunctionLibrary()
 	MultiplayerServerRegions.Add("CUSTOM", EPMultiplayerRegions::CUSTOM);
 }
 
-FString UPMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
+FString UPixoMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
 {
 	if (MultiplayerServerRegion == EPMultiplayerRegions::CUSTOM)
 	{
@@ -39,7 +40,7 @@ FString UPMultiplayerFunctionLibrary::ResolveRegionURL(EPMultiplayerRegions Mult
 	return MultiplayerRegionURLArray[(int)MultiplayerServerRegion];
 }
 
-EPMultiplayerRegions UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(FString EnumString)
+EPMultiplayerRegions UPixoMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(FString EnumString)
 {
 	if (MultiplayerServerRegions.Contains(EnumString))
 	{
@@ -49,7 +50,7 @@ EPMultiplayerRegions UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromStrin
 	return EPMultiplayerRegions::INVALID;
 }
 
-FString UPMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum)
+FString UPixoMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum)
 {
 	for (TPair<FString, EPMultiplayerRegions> MapPair : MultiplayerServerRegions)
 	{
@@ -61,3 +62,13 @@ FString UPMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultiplay
 
 	return TEXT("INVALID");
 }
+
+bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds)
+{
+	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessions(InTimeoutInSeconds);
+}
+
+//FFindSessionsComplete& UPixoMultiplayerFunctionLibrary::OnFindSessionsComplete()
+//{
+//	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessionsComplete;
+//}

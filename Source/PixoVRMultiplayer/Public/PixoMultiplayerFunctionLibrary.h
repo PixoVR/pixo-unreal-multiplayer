@@ -4,7 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Kismet/BlueprintFunctionLibrary.h"
-#include "PMultiplayerFunctionLibrary.generated.h"
+#include "PixoMultiplayerTypes.h"
+#include "PixoMultiplayerFunctionLibrary.generated.h"
 
 UENUM(BlueprintType)
 enum class EPMultiplayerRegions : uint8
@@ -20,18 +21,26 @@ enum class EPMultiplayerRegions : uint8
 /**
  * 
  */
-UCLASS()
-class PIXOVRMULTIPLAYER_API UPMultiplayerFunctionLibrary : public UBlueprintFunctionLibrary
+UCLASS(Blueprintable)
+class PIXOVRMULTIPLAYER_API UPixoMultiplayerFunctionLibrary : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
 	
 public:
 
-	UPMultiplayerFunctionLibrary();
+	UPixoMultiplayerFunctionLibrary();
 
 	static FString ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion);
 
 	static EPMultiplayerRegions GetMultiplayerRegionFromString(FString EnumString);
 
 	static FString GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum);
+
+public:
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static bool FindSessions(float InTimeoutInSeconds = 120.f);
+
+	/*UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static FFindSessionsComplete& OnFindSessionsComplete();*/
 };

@@ -36,17 +36,18 @@ public:
     DECLARE_EVENT_OneParam(MultiplayerWebSocket, FSocketMessageReceived, const FString&);
     FSocketMessageReceived& OnWebSocketMessageReceived() { return SocketMessageReceivedEvent; }
 
-    bool AttemptConnect(FString Uri, FString Protocol = "wss");
+    bool AttemptConnect(const FString& Uri, const FString& Protocol = "wss", const FString& AuthenticationKey = "");
     void Disconnect();
     bool IsWebsocketConnected();
-    void RequestMatchMake(int OrgId, int ModuleId);
+    void RequestMatchMake(int OrgId, int ModuleId, const FString& ServerVersion);
 
 private:
-    void SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol);
+    bool DeserializeJson(const FString& JsonString, TSharedPtr<FJsonObject>& OutJsonObject);
+    void SetupSocket(TSharedPtr<IWebSocket>& Socket, const FString& Uri, const FString& Protocol, const FString& AuthenticationKey);
     void ProcessNextRequest();
     void CleanUpRequests();
 
-    void SendData(FString Data);
+    void SendData(const FString& Data);
 
 public:
     // Bad Closes are when the underlying implementation of WebSockets cause new sockets
@@ -66,4 +67,5 @@ private:
 
     FString SocketUri;
     FString SocketProtocol;
+    FString CurrentKey;
 };

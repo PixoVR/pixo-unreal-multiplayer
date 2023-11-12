@@ -8,7 +8,8 @@
 #include "PVROnlineSession.h"
 #include "MultiplayerWebSocket.h"
 #include "PVROPackage.h"
-#include "PMultiplayerFunctionLibrary.h"
+#include "OnlineSessionSettings.h"
+#include "PixoMultiplayerFunctionLibrary.h"
 
 #ifndef PVR_MP_SUBSYSTEM
 #define PVR_MP_SUBSYSTEM FName(TEXT("PIXOVR"))
@@ -82,11 +83,7 @@ PACKAGE_SCOPE:
 		ModuleId(-1),
 		ModuleVersion("1.23.45"),
 		SessionInterface(nullptr),
-		IdentityInterface(nullptr),
-		VoiceInterface(nullptr),
-		bVoiceInterfaceInitialized(false),
-		TaskThreadManager(nullptr),
-		TaskThread(nullptr)
+		IdentityInterface(nullptr)
 	{}
 
 	// Server region
@@ -113,35 +110,11 @@ private:
 
 	FPVROIdentityPtr IdentityInterface;
 
-	mutable FOnlineVoiceImplPtr VoiceInterface;
-
-	mutable bool bVoiceInterfaceInitialized;
-
-	class FPVROAsyncTaskManager* TaskThreadManager;
-
-	class FRunnableThread* TaskThread;
-
-	static FThreadSafeCounter TaskCounter;
-
 public:
-
-	void QueueAsyncTask(class FOnlineAsyncTask* AsyncTask);
-
-	void SetUserInfo(FString InUserName, int InUserOrgId);
-
-	void SetModuleInfo(int InModuleId, FString InModuleVersion);
 	
-	bool ConnectWebsocket();
+	bool ConnectWebsocket(FString URL, FString AuthenticationKey);
 
-	bool FindSessions(int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
-
-private:
-
-	bool TryLoadConfig();
-
-	bool ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues);
-
-	bool SaveConfig();
+	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;

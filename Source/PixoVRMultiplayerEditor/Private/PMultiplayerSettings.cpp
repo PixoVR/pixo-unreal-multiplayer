@@ -23,7 +23,7 @@ UPMultiplayerSettings::UPMultiplayerSettings(const FObjectInitializer& ObjectIni
 
 FString UPMultiplayerSettings::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
 {
-	return UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerServerRegion);
+	return UPixoMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerServerRegion);
 }
 
 void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)

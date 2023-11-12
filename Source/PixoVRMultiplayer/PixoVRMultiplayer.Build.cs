@@ -2,8 +2,6 @@
 
 using System;
 using System.IO;
-using Microsoft.Extensions.Logging;
-
 using UnrealBuildTool;
 
 namespace UnrealBuildTool.Rules
@@ -12,7 +10,6 @@ namespace UnrealBuildTool.Rules
 	{
 		public PixoVRMultiplayer(ReadOnlyTargetRules Target) : base(Target)
 		{
-			PublicDefinitions.Add("WITH_PIXOVR_LICENSING=0");
 			PrivateDefinitions.Add("PIXOVRMULTIPLAYER_PACKAGE=1");
 			PCHUsage = ModuleRules.PCHUsageMode.UseExplicitOrSharedPCHs;
 
@@ -29,8 +26,6 @@ namespace UnrealBuildTool.Rules
 				}
 			);
 
-			//Logger.LogInformation(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
-
 			PublicDependencyModuleNames.AddRange(
 				new string[]
 				{
@@ -39,7 +34,8 @@ namespace UnrealBuildTool.Rules
 					"Json",
 					"JsonUtilities",
 					"OnlineSubsystemUtils",
-					"Agones"
+					"Agones",
+					"ApexSDK"
 					// ... add other public dependencies that you statically link with here ...
 				}
 			);
@@ -59,20 +55,12 @@ namespace UnrealBuildTool.Rules
 
 			if (Target.bBuildEditor == true)
 			{
-				PrivateDependencyModuleNames.AddRange(
-					new string[] {
-						"UnrealEd"
-					}
-				);
+				PrivateDependencyModuleNames.Add("UnrealEd");
 			}
 
 			if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
 			{
-				PublicDependencyModuleNames.AddRange(
-					new string[] {
-						"OnlineBase",
-					}
-				);
+				PublicDependencyModuleNames.Add("OnlineBase");
 			}
 		}
 	}

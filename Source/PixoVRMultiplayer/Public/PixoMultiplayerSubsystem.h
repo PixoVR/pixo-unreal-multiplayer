@@ -3,50 +3,42 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Subsystems/GameInstanceSubsystem.h"
+#include "Subsystems/EngineSubsystem.h"
 #include "Interfaces/OnlineSessionInterface.h"
-#include "PMultiplayerSubsystem.generated.h"
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FFindSessionsComplete, bool, Success, bool, bAutoJoining);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FJoinSessionComplete, FName, SessionName, bool, Success);
+#include "PixoMultiplayerTypes.h"
+#include "PixoMultiplayerSubsystem.generated.h"
 
 /**
-	\class UPMultiplayerSubsystem
+	\class UPixoMultiplayerSubsystem
 	\brief A subsystem that contains functionality for matchmaking and multiplayer.
 
-	UPMultiplayerSubsystem contains functionality to interact with multiplayer 
+	UPixoMultiplayerSubsystem contains functionality to interact with multiplayer 
 	matchmaking and join sessions.
  */
 UCLASS(BlueprintType, Blueprintable)
-class PIXOVRMULTIPLAYER_API UPMultiplayerSubsystem : public UGameInstanceSubsystem
+class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
 
 public:
 
-	UPMultiplayerSubsystem();
+	UPixoMultiplayerSubsystem();
 
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void SetUserInfo(FString InUserName, int InUserOrgId);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	bool FindSessions(float InTimeoutInSeconds = 120.f);
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	void SetModuleInfo(int InModuleId, FString InModuleVersion);
-
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
-	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
-
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool JoinFirstSession();
 
-	UFUNCTION(BlueprintCallable, Category = "Multiplayer")
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	void DestroySession();
 
-	UFUNCTION(BlueprintPure, Category = "Multiplayer")
-	int32 GetNetworkVersion();
+	UFUNCTION(BlueprintPure, Category = "PixoVR|Multiplayer")
+	FString GetNetworkVersion();
 
 public:
 	
@@ -89,5 +81,6 @@ private:
 	FDelegateHandle OnEndSessionCompleteDelegateHandle;
 	FDelegateHandle OnDestroySessionCompleteDelegateHandle;
 
-	int32 NetworkVersion;
+	FString NetworkVersion;
+	uint32 NetworkVersionValue;
 };

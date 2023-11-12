@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "PMultiplayerFunctionLibrary.h"
+#include "PixoMultiplayerFunctionLibrary.h"
 #include "PMultiplayerSettings.generated.h"
 
 UCLASS(config = Game, defaultconfig)
@@ -35,7 +35,7 @@ public:
 		require manual changes to ensure it doesn't break.
 	*/
 	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Server Match Version"))
-	uint32 ServerMatchVersion;
+	FString ServerMatchVersion;
 
 #if WITH_EDITORONLY_DATA
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;

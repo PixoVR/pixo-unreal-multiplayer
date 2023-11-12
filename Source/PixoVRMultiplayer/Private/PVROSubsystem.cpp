@@ -2,7 +2,6 @@
 
 #include "PVROSubsystem.h"
 #include "HAL/RunnableThread.h"
-#include "PVROAsyncTaskManager.h"
 #include "PVROnlineSession.h"
 #include "PVROMultiplayerIdentity.h"
 #include "VoiceInterfaceImpl.h"
@@ -17,8 +16,6 @@ DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 #define Warn(pmt, ...) UE_LOG(LogPVROSubSystem, Warning, TEXT(pmt), ##__VA_ARGS__)
 #define Error(pmt, ...) UE_LOG(LogPVROSubSystem, Error, TEXT(pmt), ##__VA_ARGS__)
 #define Fatal(pmt, ...) UE_LOG(LogPVROSubSystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
-
-FThreadSafeCounter FPVROSubsystem::TaskCounter;
 
 IOnlineSessionPtr FPVROSubsystem::GetSessionInterface() const
 {
@@ -62,17 +59,7 @@ IOnlineLeaderboardsPtr FPVROSubsystem::GetLeaderboardsInterface() const
 
 IOnlineVoicePtr FPVROSubsystem::GetVoiceInterface() const
 {
-	if (VoiceInterface.IsValid() && !bVoiceInterfaceInitialized)
-	{	
-		if (!VoiceInterface->Init())
-		{
-			VoiceInterface = nullptr;
-		}
-
-		bVoiceInterfaceInitialized = true;
-	}
-
-	return VoiceInterface;
+	return nullptr;
 }
 
 IOnlineExternalUIPtr FPVROSubsystem::GetExternalUIInterface() const
@@ -145,12 +132,6 @@ IOnlineStatsPtr FPVROSubsystem::GetStatsInterface() const
 	return nullptr;
 }
 
-void FPVROSubsystem::QueueAsyncTask(FOnlineAsyncTask* AsyncTask)
-{
-	check(TaskThreadManager);
-	TaskThreadManager->AddToInQueue(AsyncTask);
-}
-
 bool FPVROSubsystem::Tick(float DeltaTime)
 {
 	if (!FOnlineSubsystemImpl::Tick(DeltaTime))
@@ -158,20 +139,10 @@ bool FPVROSubsystem::Tick(float DeltaTime)
 		return false;
 	}
 
-	if (TaskThreadManager)
-	{
-		TaskThreadManager->GameTick();
-	}
-
  	if (SessionInterface.IsValid())
  	{
  		SessionInterface->Tick(DeltaTime);
  	}
-
-	if (VoiceInterface.IsValid() && bVoiceInterfaceInitialized)
-	{
-		VoiceInterface->Tick(DeltaTime);
-	}
 
 	return true;
 }
@@ -183,116 +154,6 @@ void static PrintToScreen(int32 Key, float Time, FColor MessageColor, FString Me
 		GEngine->AddOnScreenDebugMessage(Key, Time, MessageColor, Message);
 }
 #endif
-
-// TODO: Add a region parse in here, so we can check region changes to override the URL.
-bool FPVROSubsystem::TryLoadConfig()
-{
-	bool bCouldLoad = false;
-	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
-	Log("Trying to parse subsystem file: %s", *SubsystemFilePath);
-	IPlatformFile& FileManager = FPlatformFileManager::Get().GetPlatformFile();
-	if (FileManager.FileExists(*SubsystemFilePath))
-	{
-		FString SubsystemConfigContent;
-		if (FFileHelper::LoadFileToString(SubsystemConfigContent, *SubsystemFilePath))
-		{
-			Log("Successfully loaded file.");
-			if (!SubsystemConfigContent.IsEmpty())
-			{
-				TMap<FString, FString> ParsedConfig;
-				bCouldLoad = ParseConfig(SubsystemConfigContent, ParsedConfig);
-				if (bCouldLoad)
-				{
-					bool bIgnoreVersion = false;
-					if (ParsedConfig.Contains("ignoreVersion"))
-					{
-						bIgnoreVersion = ParsedConfig["ignoreVersion"].ToBool();
-						Log("%s configuration file version.", bIgnoreVersion ? TEXT("Will ignore") : TEXT("Will not ignore"));
-					}
-
-					bool bContinueLoading = true;
-					if (ParsedConfig.Contains("version") && !bIgnoreVersion)
-					{
-						FString ConfigVersion = ParsedConfig["version"];
-						if (ConfigVersion.Compare(ModuleVersion))
-						{
-							Log("Versions are different. Not loading config.")
-							bContinueLoading = false;
-						}
-					}
-
-					if (bContinueLoading)
-					{
-						if (ParsedConfig.Contains("region"))
-						{
-							FString ConfigRegion = ParsedConfig["region"];
-
-							MultiplayerRegion = UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ConfigRegion);
-
-							if (MultiplayerRegion == EPMultiplayerRegions::INVALID)
-							{
-								Warn("Region was an invalid value, going to assume it is custom and load the URL provided.");
-								MultiplayerRegion = EPMultiplayerRegions::CUSTOM;
-							}
-						}
-
-						if (ParsedConfig.Contains("url") && MultiplayerRegion == EPMultiplayerRegions::CUSTOM)
-						{
-							MultiplayerURL = ParsedConfig["url"];
-							MultiplayerURL.RemoveFromEnd(TEXT("/"));
-						}
-					}
-				}
-			}
-		}
-	}
-	else
-	{
-		Log("No multiplayer subsystem config file exists at %s.", *SubsystemFilePath);
-	}
-
-	return bCouldLoad;
-}
-
-bool FPVROSubsystem::ParseConfig(FString ConfigContent, TMap<FString, FString>& ConfigValues)
-{
-	TArray<FString> ConfigLines;
-	ConfigContent.ParseIntoArrayLines(ConfigLines);
-
-
-	if (ConfigLines.Num() < 0)
-	{
-		return false;
-	}
-
-	FString Key, Value;
-	for (int ConfigIndex = 0; ConfigIndex < ConfigLines.Num(); ConfigIndex++)
-	{
-		if (ConfigLines[ConfigIndex].Split(TEXT("="), &Key, &Value))
-		{
-			ConfigValues.Add(Key.ToLower(), Value);
-		}
-	}
-
-	return true;
-}
-
-bool FPVROSubsystem::SaveConfig()
-{
-	bool bCouldSave = true;
-	FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
-	
-	FString MultiplayerRegionString = UPMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(MultiplayerRegion);
-	FString ConfigContent = "region=" + MultiplayerRegionString + "\nurl=" + MultiplayerURL + "\nversion=" + ModuleVersion;
-
-	if (!FFileHelper::SaveStringToFile(ConfigContent, *SubsystemFilePath))
-	{
-		bCouldSave = false;
-		Warn("Failed to save file %s", *SubsystemFilePath);
-	}
-
-	return bCouldSave;
-}
 
 bool FPVROSubsystem::Init()
 {
@@ -324,7 +185,7 @@ bool FPVROSubsystem::Init()
 		}
 		else
 		{
-			ConfigRegionEnum = UPMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ServerRegion);
+			ConfigRegionEnum = UPixoMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ServerRegion);
 			if (ConfigRegionEnum == EPMultiplayerRegions::INVALID)
 			{
 				ConfigRegionEnum = EPMultiplayerRegions::CUSTOM;
@@ -333,7 +194,7 @@ bool FPVROSubsystem::Init()
 
 		MultiplayerRegion = ConfigRegionEnum;
 
-		MultiplayerURL = UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
+		MultiplayerURL = UPixoMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
 
 		Warn("Multiplayer url is %s.", *MultiplayerURL);
 
@@ -352,27 +213,10 @@ bool FPVROSubsystem::Init()
 			MultiplayerURL.RemoveFromEnd(TEXT("/"));
 
 			MultiplayerURL = ConnectionString + MultiplayerURL;
-#if !UE_EDITOR
-			SaveConfig();
-#endif
 		}
-
-		WebSocket.Disconnect();
-		WebSocket.AttemptConnect(MultiplayerURL, ConnectionString);
-
-		FPVROAsyncTaskManager::ServerURL = MultiplayerURL;
-		FPVROAsyncTaskManager::ServerVersion = ModuleVersion;
-		Log("Server URL is %s", *MultiplayerURL);
-		
-		TaskThreadManager = new FPVROAsyncTaskManager(this);
-		check(TaskThreadManager);
-		TaskThread = FRunnableThread::Create(TaskThreadManager, *FString::Printf(TEXT("Task Manager %s(%d)"), *InstanceName.ToString(), TaskCounter.Increment()), 128 * 1024, TPri_Normal);
-		check(TaskThread);
-		Verbose("Created thread (ID:%d).", TaskThread->GetThreadID());
 
  		SessionInterface = MakeShareable(new FPVROnlineSession(this));
 		IdentityInterface = MakeShareable(new FPVROIdentity(this));
-		VoiceInterface = MakeShareable(new FOnlineVoiceImpl(this));
 
 #if !UE_SERVER
 		WebSocket.OnWebSocketConnected().AddLambda([&]() -> void { Log("Web socket connected!"); });
@@ -389,13 +233,13 @@ bool FPVROSubsystem::Init()
 	return bPixoVRInit;
 }
 
-bool FPVROSubsystem::ConnectWebsocket()
+bool FPVROSubsystem::ConnectWebsocket(FString URL, FString AuthenticationKey)
 {
 #if UE_SERVER
 	return false;
 #else
-	Warn("Multiplayer url is %s.", *MultiplayerURL);
-	return WebSocket.AttemptConnect(MultiplayerURL);
+	Warn("Multiplayer url is %s.", *URL);
+	return WebSocket.AttemptConnect(URL, TEXT(""), AuthenticationKey);
 #endif
 }
 
@@ -404,24 +248,6 @@ bool FPVROSubsystem::Shutdown()
 	FOnlineSubsystemImpl::Shutdown();
 
 	WebSocket.Disconnect();
-
-	if (TaskThread)
-	{
-		// Destroy the online async task thread
-		delete TaskThread;
-		TaskThread = nullptr;
-	}
-
-	if (TaskThread)
-	{
-		delete TaskThread;
-		TaskThread = nullptr;
-	}
-
-	if (VoiceInterface.IsValid() && bVoiceInterfaceInitialized)
-	{
-		VoiceInterface->Shutdown();
-	}
 
 	if (SessionInterface.IsValid())
 	{
@@ -436,7 +262,6 @@ bool FPVROSubsystem::Shutdown()
 	}
 
 	// Destruct the interfaces
-	DESTRUCT_INTERFACE(VoiceInterface);
 	DESTRUCT_INTERFACE(SessionInterface);
 
 #undef DESTRUCT_INTERFACE
@@ -462,40 +287,17 @@ FText FPVROSubsystem::GetOnlineServiceName() const
 	return NSLOCTEXT("PixoVRMultiplayer", "OnlineServiceName", "PixoVR");
 }
 
-void FPVROSubsystem::SetUserInfo(FString InUserName, int InUserOrgId)
+bool FPVROSubsystem::FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings)
 {
-	UserName = InUserName;
-	UserOrgId = InUserOrgId;
+	FString ServerVersion, UserKey;
+	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), UserOrgId);
+	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("ModuleID")), ModuleId);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ModuleVersion")), ModuleVersion);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserName")), UserName);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserKey")), UserKey);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ServerVersion")), ServerVersion);
+
 	IdentityInterface->SetPlayerNickname(0, UserName);
-}
-
-void FPVROSubsystem::SetModuleInfo(int InModuleId, FString InModuleVersion)
-{
-	ModuleId = InModuleId;
-	ModuleVersion = InModuleVersion;
-}
-
-bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
-{
-	if (InOrgId >= 0)
-	{
-		UserOrgId = InOrgId;
-	}
-
-	if (InModuleId >= 0)
-	{
-		ModuleId = InModuleId;
-	}
-
-	if (!InUserName.IsEmpty())
-	{
-		UserName = InUserName;
-	}
-
-	if (!InModuleVersion.IsEmpty())
-	{
-		ModuleVersion = InModuleVersion;
-	}
 
 	Log("Finding sessions for Module ID %d with Org ID %d.", ModuleId, UserOrgId);
 	if (UserOrgId < 0 || ModuleId < 0)
@@ -508,14 +310,16 @@ bool FPVROSubsystem::FindSessions(int InOrgId, int InModuleId, FString InUserNam
 	return false;
 #else
 	bool bCanFindSession = true;
+	// Setup the websocket here instead! Make a fresh one every time.
+
 	if (!WebSocket.IsWebsocketConnected())
 	{
-		bCanFindSession = ConnectWebsocket();
+		bCanFindSession = ConnectWebsocket(MultiplayerURL, UserKey);
 	}
 
 	if (bCanFindSession)
 	{
-		WebSocket.RequestMatchMake(UserOrgId, ModuleId);
+		WebSocket.RequestMatchMake(UserOrgId, ModuleId, ServerVersion);
 	}
 
 	return bCanFindSession;
