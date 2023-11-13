@@ -102,8 +102,12 @@ void FPVROnlineSession::HandleMessageReceived(const FString& InJsonMessage)
 	}
 	else
 	{
-		Log("Successfully deserialized the websocket message.")
-		bool bHasError = JsonMessageObject->GetBoolField("error");
+		Log("Successfully deserialized the websocket message.");
+		bool bHasError = false;
+		if (JsonMessageObject->HasField("error"))
+		{
+			bHasError = JsonMessageObject->GetBoolField("error");
+		}
 		if (!bHasError)
 		{
 			Log("Doesn't have an error. Checking to see if we found a match.");

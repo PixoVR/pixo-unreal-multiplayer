@@ -150,23 +150,11 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 	});
 
 	Socket->OnMessage().AddLambda([&](const FString& Message) -> void {
-		Log("Socket received message %s", *Message);
 		AsyncTask(ENamedThreads::GameThread, [this, Message] {
+			Log("Socket received message %s", *Message);
 			SocketMessageReceivedEvent.Broadcast(Message);
 			LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
-			TSharedPtr<FJsonObject> JsonObject;
-			if (DeserializeJson(Message, JsonObject))
-			{
-				auto ErrorField = JsonObject->TryGetField("error");
-				if (ErrorField != nullptr)
-				{
-					if (ErrorField->AsBool())
-					{
-						Warn("Websocket received an error from the platform. Disconnecting websocket.");
-						WebSocket->Close();
-					}
-				}
-			}
+			WebSocket->Close();
 		});
 	});
 
