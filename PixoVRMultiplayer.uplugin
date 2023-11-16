@@ -32,12 +32,6 @@
 			"EnabledByDefault": true
 		}
 	],
-	"LocalizationTargets": [
-		{
-			"Name": "PixoVRMultiplayer",
-			"LoadingPolicy": "Always"
-		}
-	],
 	"Plugins": [
 		{
 			"Name": "OnlineSubsystem",
@@ -45,10 +39,6 @@
 		},
 		{
 			"Name": "OnlineSubsystemUtils",
-			"Enabled": true
-		},
-		{
-			"Name": "ApexSDK",
 			"Enabled": true
 		}
 	]

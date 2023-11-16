@@ -3,6 +3,8 @@
 #include "MultiplayerManagerComponent.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogMultiplayerManagerComponent, Verbose, All);
 
@@ -95,39 +97,36 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 {
 	Verbose("Game server %s changed with state %s at address %s and health checks are %s", *Response.ObjectMeta.Name, *Response.Status.State, *Response.Status.Address, Response.Spec.Health.bDisabled ? TEXT("Disabled") : TEXT("Enabled"));
 
-#if UE_SERVER
+#if UE_SERVER || 1
 	if (Response.Status.State.Equals("Ready", ESearchCase::Type::IgnoreCase) && !bWasMetaDataSet)
 	{
+		UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
+
 		Log("Server is ready.");
-		int ModuleID = 0;
-		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_ID="), ModuleID))
+		int ModuleId = 0;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_ID="), ModuleId))
 		{
-			// OK, we failed to find the module version reading from the terminal. Let's check the ini files.
-			if (GConfig && !GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleID, GEngineIni))
-			{
-				Fatal("No Module ID available.");
-			}
+			// OK, we failed to find the module version reading from the terminal. Let's check the configuration.
+			ModuleId = PixoConfigSettings->ModuleId;
 		}
 
-		int OrgID = 0;
-		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_ORG_ID="), OrgID))
+		int OrgId = 0;
+		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_ORG_ID="), OrgId))
 		{
 			// This is likely stored already in the server data. Thanks Agones!
 			Error("No Org ID available.");
 		}
 
-		FString ModuleVersion = TEXT("0.1.0");
+		FString ModuleVersion = TEXT("1.00.00");
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_VERSION="), ModuleVersion))
 		{
 			// OK, we failed to find the module version reading from the terminal. Let's check the ApexSDK.
-			if (GConfig && !GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
-			{
-				Fatal("No Module Version available.");
-			}
+			// TODO: Get Module Version from PixoConfig
+			ModuleVersion = PixoConfigSettings->ModuleVersion;
 		}
 
 		// We won't include OrgID since we're now using Agones to fill that information out for the server.
-		AgonesSDK->SetLabel("ModuleID", FString::FromInt(ModuleID), {}, {});
+		AgonesSDK->SetLabel("ModuleID", FString::FromInt(ModuleId), {}, {});
 		AgonesSDK->SetLabel("ModuleVersion", ModuleVersion, {}, {});
 
 		Log("Flagging that meta data was set.");

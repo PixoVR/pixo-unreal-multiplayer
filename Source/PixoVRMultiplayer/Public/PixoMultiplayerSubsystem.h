@@ -65,6 +65,7 @@ private:
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
 	uint32 GetNetworkOverrideVersion();
+	void SetupNetworkSettings(class UPixoConfigSettings* PixoConfigSettings);
 
 private:
 

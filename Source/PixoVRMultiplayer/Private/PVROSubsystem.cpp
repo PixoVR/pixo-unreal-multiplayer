@@ -8,6 +8,8 @@
 #include "PVROMultiplayerModule.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 
@@ -162,57 +164,26 @@ bool FPVROSubsystem::Init()
 	Log("Initializing the PVROSubsystem!");
 	if (bPixoVRInit)
 	{
-		FString SubsystemFilePath = FPaths::Combine(FPaths::ProjectPersistentDownloadDir(), TEXT("pixo_onlinesubsystem.ini"));
-		IPlatformFile& FileManager = FPlatformFileManager::Get().GetPlatformFile();
-		
-		if (!GConfig->GetString(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleVersion"), ModuleVersion, GEngineIni))
+		UPixoConfigSettings* ConfigSettings = FPixoConfigModule::Get().GetSettings();
+		if (ConfigSettings == nullptr)
 		{
-			int MajorVersion = 0, MinorVersion = 0, PatchVersion = 0;
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MajorVerison"), MajorVersion, GEngineIni);
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("MinorVersion"), MinorVersion, GEngineIni);
-			GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("PatchVersion"), PatchVersion, GEngineIni);
-			ModuleVersion = FString::Printf(TEXT("%i.%.2i.%.2i"), MajorVersion, MinorVersion, PatchVersion);
-		}
+			FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* LoadedSettings) -> void {
+				LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+					SetupSettings(UpdatedSettings);
+				});
 
-		GConfig->GetInt(TEXT("/Script/ApexSDK.ApexSDKSettings"), TEXT("ModuleId"), ModuleId, GEngineIni);
-
-		FString ServerRegion;
-		EPMultiplayerRegions ConfigRegionEnum;
-		if (!GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerRegion"), ServerRegion, GGameIni))
-		{
-			Warn("Failed to get the Server Region, falling back to custom!");
-			ConfigRegionEnum = EPMultiplayerRegions::CUSTOM;
+				SetupSettings(LoadedSettings);
+			});
 		}
 		else
 		{
-			ConfigRegionEnum = UPixoMultiplayerFunctionLibrary::GetMultiplayerRegionFromString(ServerRegion);
-			if (ConfigRegionEnum == EPMultiplayerRegions::INVALID)
-			{
-				ConfigRegionEnum = EPMultiplayerRegions::CUSTOM;
-			}
-		}
+			ConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+				SetupSettings(UpdatedSettings);
+			});
 
-		MultiplayerRegion = ConfigRegionEnum;
+			SetupSettings(ConfigSettings);
 
-		MultiplayerURL = UPixoMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerRegion);
-
-		Warn("Multiplayer url is %s.", *MultiplayerURL);
-
-		FString ConnectionString = "wss://";
-		if (!MultiplayerURL.IsEmpty())
-		{
-			ConnectionString = "wss://";
-			if (MultiplayerURL.Contains(TEXT("ws://")))
-			{
-				ConnectionString = "ws://";
-				Warn("This looks to be a normal web socket. Make sure you use this only for testing.");
-			}
-
-			MultiplayerURL.RemoveFromStart(ConnectionString);
-			MultiplayerURL.RemoveFromStart(TEXT("https://"));
-			MultiplayerURL.RemoveFromEnd(TEXT("/"));
-
-			MultiplayerURL = ConnectionString + MultiplayerURL;
+			Log("Multiplayer url is %s.", *MultiplayerURL);
 		}
 
  		SessionInterface = MakeShareable(new FPVROnlineSession(this));
@@ -231,6 +202,15 @@ bool FPVROSubsystem::Init()
 	}
 
 	return bPixoVRInit;
+}
+
+void FPVROSubsystem::SetupSettings(UPixoConfigSettings* Settings)
+{
+	ModuleVersion = Settings->ModuleVersion;
+	ModuleId = Settings->ModuleId;
+	MultiplayerURL = Settings->MatchmakingURL;
+
+	Log("Multiplayer url is %s.", *MultiplayerURL);
 }
 
 bool FPVROSubsystem::ConnectWebsocket(FString URL, FString AuthenticationKey)

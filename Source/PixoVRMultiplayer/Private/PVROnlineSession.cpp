@@ -250,7 +250,6 @@ bool FPVROnlineSession::CreateSession(int32 HostingPlayerNum, FName SessionName,
 #else
 			Session->OwningUserId = MakeShareable(new FUniqueNetIdPixoVR(FString::Printf(TEXT("%d"), HostingPlayerNum)));
 #endif
-			// We should fill this in with the users name from Apex somehow or somehow otherwise set.
 			Session->OwningUserName = FString(TEXT("PVROUserName"));
 		}
 		
@@ -739,8 +738,7 @@ void FPVROnlineSession::GetHostAndPort(int32& Host, int32& Port, const FString& 
 		}
 		else
 		{
-			// TODO SocketSubsystem issue?
-			Warn("FindSession: No SocketSubsystem found.");
+			Warn("GetHostAndPort: No SocketSubsystem found.");
 		}
 	}
 	else

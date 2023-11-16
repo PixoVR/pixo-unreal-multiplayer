@@ -55,6 +55,8 @@ void FPVROMultiplayerModule::StartupModule()
 	Log("Starting up PixoVR Multiplayer Module.");
 	Factory = new FPVROMultiplayerFactory();
 
+	FCoreDelegates::OnPostEngineInit.AddRaw(this, &FPVROMultiplayerModule::OnPostEngineInit);
+
 	// Create and register our singleton factory with the main online subsystem for easy access
 	FOnlineSubsystemModule& OSS = FModuleManager::GetModuleChecked<FOnlineSubsystemModule>("OnlineSubsystem");
 	OSS.RegisterPlatformService(PVR_MP_SUBSYSTEM, Factory);
@@ -71,6 +73,18 @@ void FPVROMultiplayerModule::StartupModule()
 		FModuleManager::Get().LoadModule("Agones");
 	}
 
+	if (!FModuleManager::Get().IsModuleLoaded("PixoConfig"))
+	{
+		Log("PixoConfig module was not loaded. Loading now.");
+		FModuleManager::Get().LoadModule("PixoConfig");
+	}
+
+	if (!FModuleManager::Get().IsModuleLoaded("PixoAuth"))
+	{
+		Log("PixoAuth module was not loaded. Loading now.");
+		FModuleManager::Get().LoadModule("PixoAuth");
+	}
+
 	if (!FModuleManager::Get().IsModuleLoaded("OnlineSubsystem"))
 	{
 		Log("OnlineSubsystem module was not loaded. Loading now.");
@@ -82,7 +96,10 @@ void FPVROMultiplayerModule::StartupModule()
 		Log("OnlineSubsystemUtils module was not loaded. Loading now.");
 		FModuleManager::Get().LoadModule("OnlineSubsystemUtils");
 	}
+}
 
+void FPVROMultiplayerModule::OnPostEngineInit()
+{
 	TArray<FName> ExistingOnlineSubsystemModules;
 	FModuleManager::Get().FindModules(TEXT("OnlineSubsystem*"), ExistingOnlineSubsystemModules);
 

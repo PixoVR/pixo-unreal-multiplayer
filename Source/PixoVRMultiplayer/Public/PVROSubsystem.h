@@ -76,7 +76,6 @@ PACKAGE_SCOPE:
 	FPVROSubsystem() = delete;
 	explicit FPVROSubsystem(FName InInstanceName) :
 		FOnlineSubsystemImpl(PVR_MP_SUBSYSTEM, InInstanceName),
-		MultiplayerRegion(EPMultiplayerRegions::CUSTOM),
 		MultiplayerURL(TEXT("127.0.0.1")),
 		UserName(TEXT("PixoVR_Player")),
 		UserOrgId(-1),
@@ -86,8 +85,7 @@ PACKAGE_SCOPE:
 		IdentityInterface(nullptr)
 	{}
 
-	// Server region
-	EPMultiplayerRegions MultiplayerRegion;
+	void SetupSettings(class UPixoConfigSettings* Settings);
 
 	// server information
 	FString MultiplayerURL;

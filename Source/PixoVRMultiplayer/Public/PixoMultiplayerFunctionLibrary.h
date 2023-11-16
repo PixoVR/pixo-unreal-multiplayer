@@ -7,17 +7,6 @@
 #include "PixoMultiplayerTypes.h"
 #include "PixoMultiplayerFunctionLibrary.generated.h"
 
-UENUM(BlueprintType)
-enum class EPMultiplayerRegions : uint8
-{
-	NA_PRODUCTION = 0 UMETA(DisplayName = "NA - Production"),
-	NA_DEVELOPMENT UMETA(DisplayName = "NA - Development"),
-	NA_STAGING UMETA(DisplayName = "NA - Staging"),
-	SA_PRODUCTION UMETA(DisplayName = "SA - Production"),
-	CUSTOM UMETA(DisplayName = "Custom"),
-	INVALID UMETA(DisplayName = "Invalid"),
-};
-
 /**
  * 
  */
@@ -29,12 +18,6 @@ class PIXOVRMULTIPLAYER_API UPixoMultiplayerFunctionLibrary : public UBlueprintF
 public:
 
 	UPixoMultiplayerFunctionLibrary();
-
-	static FString ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion);
-
-	static EPMultiplayerRegions GetMultiplayerRegionFromString(FString EnumString);
-
-	static FString GetStringFromMultiplayerRegion(EPMultiplayerRegions Enum);
 
 public:
 

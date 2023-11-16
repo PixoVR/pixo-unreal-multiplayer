@@ -7,8 +7,10 @@
 #include "GameFramework/PlayerController.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
-#include "ApexSDKLibrary.h"
 #include "Misc/SecureHash.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
+#include "PixoAuth.h"
 
 #if ENGINE_MAJOR_VERSION == 4
 #include "Misc/NetworkVersion.h"
@@ -33,24 +35,6 @@ UPixoMultiplayerSubsystem::UPixoMultiplayerSubsystem()
 	OnJoinSessionCompleteDelegate = FOnJoinSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnJoinSessionComplete);
 	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnEndSessionComplete);
 	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnDestroySessionComplete);
-
-	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
-	GConfig->GetString(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerMatchVersion"), NetworkVersion, GGameIni);
-	
-	Log("Loaded Network Version is %s.", *NetworkVersion);
-
-	if (!NetworkVersion.IsEmpty())
-	{
-		FString NetworkHash = FMD5::HashAnsiString(*NetworkVersion);
-		NetworkVersionValue = FParse::HexNumber(*NetworkHash);
-	}
-	else
-	{
-		Error("Your network version is empty.");
-	}
-
-	FNetworkVersion::InvalidateNetworkChecksum();
-	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPixoMultiplayerSubsystem::GetNetworkOverrideVersion);
 }
 
 FString UPixoMultiplayerSubsystem::GetNetworkVersion()
@@ -66,7 +50,40 @@ uint32 UPixoMultiplayerSubsystem::GetNetworkOverrideVersion()
 
 void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
+	UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
 
+	if (PixoConfigSettings == nullptr)
+	{
+		FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+			SetupNetworkSettings(UpdatedSettings);
+		});
+	}
+	else
+	{
+		SetupNetworkSettings(PixoConfigSettings);
+	}
+
+	FNetworkVersion::InvalidateNetworkChecksum();
+	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPixoMultiplayerSubsystem::GetNetworkOverrideVersion);
+}
+
+void UPixoMultiplayerSubsystem::SetupNetworkSettings(UPixoConfigSettings* PixoConfigSettings)
+{
+	// TODO (MGruber) : Check if multiplayer information is available AND if the developer wants it enabled.
+	bMultiplayerEnabled = PixoConfigSettings->bIsMultiplayerEnabled;
+	NetworkVersion = PixoConfigSettings->ServerMatchVersion;
+
+	Log("Loaded Network Version is %s.", *NetworkVersion);
+
+	if (!NetworkVersion.IsEmpty())
+	{
+		FString NetworkHash = FMD5::HashAnsiString(*NetworkVersion);
+		NetworkVersionValue = FParse::HexNumber(*NetworkHash);
+	}
+	else
+	{
+		Error("Your network version is empty.");
+	}
 }
 
 void UPixoMultiplayerSubsystem::Deinitialize()
@@ -106,19 +123,22 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 
 	UGameInstance* GameInstance = World->GetGameInstance();
 
-	FString AuthenticationToken = UApexSDKLibrary::GetAuthToken();
-	FUserSessionData UserData;
+	UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
+	UPixoAuth* AuthSystem = GEngine->GetEngineSubsystem<UPixoAuth>();
 
-	if (!UApexSDKLibrary::GetCurrentUser(UserData))
+	if (!AuthSystem->IsLoggedIn())
 	{
 		Log("No user logged in.");
 		return false;
 	}
 
-	int OrgId = UserData.OrgId;
-	int ModuleId = UApexSDKLibrary::GetModuleId();
-	FString UserName = UserData.FirstName + TEXT(" ") + UserData.LastName;
-	FString ModuleVersion = UApexSDKLibrary::GetModuleVersion();
+	FUserSessionData CurrentUser = AuthSystem->CurrentActiveLogin;
+	FString SessionToken = CurrentUser.SessionToken;
+
+	int OrgId = CurrentUser.OrgId;
+	int ModuleId = PixoConfigSettings->ModuleId;
+	FString UserName = CurrentUser.FirstName + TEXT(" ") + CurrentUser.LastName;
+	FString ModuleVersion = PixoConfigSettings->ModuleVersion;
 
 	if (GameInstance)
 	{
@@ -143,7 +163,7 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), ModuleId, EOnlineComparisonOp::Equals);
 				CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), UserName, EOnlineComparisonOp::Equals);
 				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), ModuleVersion, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), AuthenticationToken, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), SessionToken, EOnlineComparisonOp::Equals);
 				CurrentSearch->QuerySettings.Set(FName(TEXT("ServerVersion")), NetworkVersion, EOnlineComparisonOp::Equals);
 				CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
 

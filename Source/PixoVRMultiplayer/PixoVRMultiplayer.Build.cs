@@ -35,7 +35,8 @@ namespace UnrealBuildTool.Rules
 					"JsonUtilities",
 					"OnlineSubsystemUtils",
 					"Agones",
-					"ApexSDK"
+					"PixoConfig",
+					"PixoAuth"
 					// ... add other public dependencies that you statically link with here ...
 				}
 			);
