@@ -5,12 +5,11 @@
 #include "CoreMinimal.h"
 #include "OnlineSubsystemImpl.h"
 #include "HAL/ThreadSafeCounter.h"
-
-#include "MultiplayerWebSocket.h"
-#include "PMultiplayerFunctionLibrary.h"
-
 #include "PVROnlineSession.h"
+#include "MultiplayerWebSocket.h"
 #include "PVROPackage.h"
+#include "OnlineSessionSettings.h"
+#include "PixoMultiplayerFunctionLibrary.h"
 
 #ifndef PVR_MP_SUBSYSTEM
 #define PVR_MP_SUBSYSTEM FName(TEXT("PIXOVR"))
@@ -40,8 +39,8 @@ public:
 	virtual IOnlineUserCloudPtr GetUserCloudInterface() const override;
 	virtual IOnlineEntitlementsPtr GetEntitlementsInterface() const override;
 	virtual IOnlineLeaderboardsPtr GetLeaderboardsInterface() const override;
-	virtual IOnlineVoicePtr GetVoiceInterface() const override { return nullptr; }
-	virtual IOnlineExternalUIPtr GetExternalUIInterface() const override;	
+	virtual IOnlineVoicePtr GetVoiceInterface() const override;
+	virtual IOnlineExternalUIPtr GetExternalUIInterface() const override;
 	virtual IOnlineTimePtr GetTimeInterface() const override;
 	virtual IOnlineIdentityPtr GetIdentityInterface() const override;
 	virtual IOnlineTitleFilePtr GetTitleFileInterface() const override;
@@ -68,7 +67,7 @@ public:
 	virtual FText GetOnlineServiceName() const override;
 
 	// FTickerObjectBase
-	
+
 	virtual bool Tick(float DeltaTime) override;
 
 PACKAGE_SCOPE:
@@ -77,31 +76,43 @@ PACKAGE_SCOPE:
 	FPVROSubsystem() = delete;
 	explicit FPVROSubsystem(FName InInstanceName) :
 		FOnlineSubsystemImpl(PVR_MP_SUBSYSTEM, InInstanceName),
-		PlatformSettings(nullptr),
 		MultiplayerURL(TEXT("127.0.0.1")),
+		UserName(TEXT("PixoVR_Player")),
+		UserOrgId(-1),
+		ModuleId(-1),
+		ModuleVersion("1.23.45"),
 		SessionInterface(nullptr),
 		IdentityInterface(nullptr)
 	{}
 
-	// Pixo Platform Settings!
-	class UPixoConfigSettings* PlatformSettings;
+	void SetupSettings(class UPixoConfigSettings* Settings);
 
+	// server information
 	FString MultiplayerURL;
-	FString CurrentSessionToken;
+
+	// user information
+	FString UserName;
+
+	int UserOrgId;
+
+	// module information
+	int ModuleId;
+
+	FString ModuleVersion;
 
 	MultiplayerWebSocket WebSocket;
 
 private:
+
 	FPVROnlineSessionPtr SessionInterface;
+
 	FPVROIdentityPtr IdentityInterface;
 
 public:
-	bool ConnectWebsocket();
-	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 
-private:
-	void UpdateSettings(UPixoConfigSettings* InSettings);
+	bool ConnectWebsocket(FString URL, FString AuthenticationKey);
+
+	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;
-

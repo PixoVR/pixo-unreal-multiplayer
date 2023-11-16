@@ -1,20 +1,15 @@
 // Copyright(c) 2023 PixoVR, LLC. All Rights Reserved.
 
 #include "PVROSubsystem.h"
-#include "PVROAsyncTaskManager.h"
+#include "HAL/RunnableThread.h"
 #include "PVROnlineSession.h"
 #include "PVROMultiplayerIdentity.h"
-#include "PVROMultiplayerModule.h"
-
-#include "PixoConfig.h"
-#include "PixoConfigSettings.h"
-#include "PixoAuth.h"
-
-#include "HAL/RunnableThread.h"
 #include "VoiceInterfaceImpl.h"
-
+#include "PVROMultiplayerModule.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPVROSubSystem, Log, All);
 
@@ -60,6 +55,11 @@ IOnlineEntitlementsPtr FPVROSubsystem::GetEntitlementsInterface() const
 };
 
 IOnlineLeaderboardsPtr FPVROSubsystem::GetLeaderboardsInterface() const
+{
+	return nullptr;
+}
+
+IOnlineVoicePtr FPVROSubsystem::GetVoiceInterface() const
 {
 	return nullptr;
 }
@@ -141,10 +141,10 @@ bool FPVROSubsystem::Tick(float DeltaTime)
 		return false;
 	}
 
- 	if (SessionInterface.IsValid())
- 	{
- 		SessionInterface->Tick(DeltaTime);
- 	}
+	if (SessionInterface.IsValid())
+	{
+		SessionInterface->Tick(DeltaTime);
+	}
 
 	return true;
 }
@@ -159,62 +159,67 @@ void static PrintToScreen(int32 Key, float Time, FColor MessageColor, FString Me
 
 bool FPVROSubsystem::Init()
 {
-	if (FPixoConfigModule::IsAvailable() && PlatformSettings == nullptr)
+	const bool bPixoVRInit = true;
+
+	Log("Initializing the PVROSubsystem!");
+	if (bPixoVRInit)
 	{
-		PlatformSettings = FPixoConfigModule::Get().GetSettings();
-	}
+		UPixoConfigSettings* ConfigSettings = FPixoConfigModule::Get().GetSettings();
+		if (ConfigSettings == nullptr)
+		{
+			FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* LoadedSettings) -> void {
+				LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+					SetupSettings(UpdatedSettings);
+					});
 
-	check(PlatformSettings);
+				SetupSettings(LoadedSettings);
+				});
+		}
+		else
+		{
+			ConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+				SetupSettings(UpdatedSettings);
+				});
 
-	PlatformSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
-		UpdateSettings(UpdatedSettings);
-	});
+			SetupSettings(ConfigSettings);
 
-	Log("Loading settings.");
+			Log("Multiplayer url is %s.", *MultiplayerURL);
+		}
 
-	UpdateSettings(PlatformSettings);
-
-	Log("Server URL is %s", *MultiplayerURL);
-
-	UPixoAuth* AuthorizationSubsystem = GEngine->GetEngineSubsystem<UPixoAuth>();
-
-	check(AuthorizationSubsystem);
-	AuthorizationSubsystem->OnStaticAuthorizationCompleted.AddLambda(
-		[&](const FUserSessionData& AuthorizedUser, const class UVaRestRequestJSON* Request) -> void {
-		CurrentSessionToken = AuthorizedUser.SessionToken;
-		WebSocket.Disconnect();
-		WebSocket.AttemptConnect(MultiplayerURL, TEXT(""), AuthorizedUser.SessionToken);
-	}
-	);
-
- 	SessionInterface = MakeShareable(new FPVROnlineSession(this));
-	IdentityInterface = MakeShareable(new FPVROIdentity(this));
+		SessionInterface = MakeShareable(new FPVROnlineSession(this));
+		IdentityInterface = MakeShareable(new FPVROIdentity(this));
 
 #if !UE_SERVER
-	WebSocket.OnWebSocketConnected().AddLambda([&]() -> void { Log("Web socket connected!"); });
-	WebSocket.OnWebSocketConnectFailed().AddLambda([&](const FString& Error) -> void { Warn("Web socket failed to connect because %s", *Error); });
-	WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) -> 
-		void { Warn("Web socket disconnected %s w/ status code %d for reason %s", bWasClean ? "cleanly" : "not cleanly", StatusCode, *Reason); });
+		WebSocket.OnWebSocketConnected().AddLambda([&]() -> void { Log("Web socket connected!"); });
+		WebSocket.OnWebSocketConnectFailed().AddLambda([&](const FString& Error) -> void { Warn("Web socket failed to connect because %s", *Error); });
+		WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) ->
+			void { Warn("Web socket disconnected %s w/ status code %d for reason %s", bWasClean ? "cleanly" : "not cleanly", StatusCode, *Reason); });
 #endif
+	}
+	else
+	{
+		Shutdown();
+	}
 
-	return true;
+	return bPixoVRInit;
 }
 
-void FPVROSubsystem::UpdateSettings(UPixoConfigSettings* InSettings)
+void FPVROSubsystem::SetupSettings(UPixoConfigSettings* Settings)
 {
-	MultiplayerURL = InSettings->MatchmakingURL;
+	ModuleVersion = Settings->ModuleVersion;
+	ModuleId = Settings->ModuleId;
+	MultiplayerURL = Settings->MatchmakingURL;
 
-	WebSocket.Disconnect();
-	WebSocket.AttemptConnect(MultiplayerURL, TEXT(""), CurrentSessionToken);
+	Log("Multiplayer url is %s.", *MultiplayerURL);
 }
 
-bool FPVROSubsystem::ConnectWebsocket()
+bool FPVROSubsystem::ConnectWebsocket(FString URL, FString AuthenticationKey)
 {
 #if UE_SERVER
 	return false;
 #else
-	Warn("Multiplayer url is %s.", *MultiplayerURL);
-	return WebSocket.AttemptConnect(MultiplayerURL);
+	Warn("Multiplayer url is %s.", *URL);
+	return WebSocket.AttemptConnect(URL, TEXT(""), AuthenticationKey);
 #endif
 }
 
@@ -228,7 +233,7 @@ bool FPVROSubsystem::Shutdown()
 	{
 		SessionInterface->CancelFindSessions();
 	}
-	
+
 #define DESTRUCT_INTERFACE(Interface) \
 	if (Interface.IsValid()) \
 	{ \
@@ -264,15 +269,18 @@ FText FPVROSubsystem::GetOnlineServiceName() const
 
 bool FPVROSubsystem::FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings)
 {
-	int32 OrgId = -1, ModuleId = -1;
-	FString ModuleVersion, UserName;
-	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), OrgId);
+	FString ServerVersion, UserKey;
+	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("OrgID")), UserOrgId);
 	SearchSettings->QuerySettings.Get<int32>(FName(TEXT("ModuleID")), ModuleId);
 	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ModuleVersion")), ModuleVersion);
 	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserName")), UserName);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("UserKey")), UserKey);
+	SearchSettings->QuerySettings.Get<FString>(FName(TEXT("ServerVersion")), ServerVersion);
 
-	Log("Finding sessions for Module ID %d with Org ID %d.", ModuleId, OrgId);
-	if (OrgId < 0 || ModuleId < 0)
+	IdentityInterface->SetPlayerNickname(0, UserName);
+
+	Log("Finding sessions for Module ID %d with Org ID %d.", ModuleId, UserOrgId);
+	if (UserOrgId < 0 || ModuleId < 0)
 	{
 		Error("Invalid OrgId or ModuleId used when finding a session.");
 		return false;
@@ -282,14 +290,16 @@ bool FPVROSubsystem::FindSessions(const TSharedRef<FOnlineSessionSearch>& Search
 	return false;
 #else
 	bool bCanFindSession = true;
+	// Setup the websocket here instead! Make a fresh one every time.
+
 	if (!WebSocket.IsWebsocketConnected())
 	{
-		bCanFindSession = ConnectWebsocket();
+		bCanFindSession = ConnectWebsocket(MultiplayerURL, UserKey);
 	}
 
 	if (bCanFindSession)
 	{
-		WebSocket.RequestMatchMake(OrgId, ModuleId);
+		WebSocket.RequestMatchMake(UserOrgId, ModuleId, ServerVersion);
 	}
 
 	return bCanFindSession;

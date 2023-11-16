@@ -1,12 +1,15 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
-
-#include "PMultiplayerSubsystem.h"
+#include "PixoMultiplayerSubsystem.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
 #include "Engine/LocalPlayer.h"
 #include "GameFramework/PlayerController.h"
 #include "PVROnlineSession.h"
 #include "PVROSubsystem.h"
+#include "Misc/SecureHash.h"
+#include "PixoConfig.h"
+#include "PixoConfigSettings.h"
+#include "PixoAuth.h"
 
 #if ENGINE_MAJOR_VERSION == 4
 #include "Misc/NetworkVersion.h"
@@ -16,51 +19,70 @@
 #include "Editor/EditorEngine.h"
 #endif
 
-DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSubsystem, Log, All);
+DEFINE_LOG_CATEGORY_STATIC(LogPixoMultiplayerSubsystem, Log, All);
 
-#define Log(pmt, ...)	UE_LOG(LogPMultiplayerSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
-#define Warn(pmt, ...)	UE_LOG(LogPMultiplayerSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
-#define Error(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
-#define Fatal(pmt, ...) UE_LOG(LogPMultiplayerSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
+#define Log(pmt, ...)	UE_LOG(LogPixoMultiplayerSubsystem, Log, TEXT(pmt), ##__VA_ARGS__)
+#define Warn(pmt, ...)	UE_LOG(LogPixoMultiplayerSubsystem, Warning, TEXT(pmt), ##__VA_ARGS__)
+#define Error(pmt, ...) UE_LOG(LogPixoMultiplayerSubsystem, Error, TEXT(pmt), ##__VA_ARGS__)
+#define Fatal(pmt, ...) UE_LOG(LogPixoMultiplayerSubsystem, Fatal, TEXT(pmt), ##__VA_ARGS__)
 
 UPixoMultiplayerSubsystem::UPixoMultiplayerSubsystem()
-	: UGameInstanceSubsystem(),
+	: UEngineSubsystem(),
 	bAutoJoinSession(true)
 {
 	OnFindSessionsCompleteDelegate = FOnFindSessionsCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnFindSessionsComplete);
 	OnJoinSessionCompleteDelegate = FOnJoinSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnJoinSessionComplete);
 	OnEndSessionCompleteDelegate = FOnEndSessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnEndSessionComplete);
 	OnDestroySessionCompleteDelegate = FOnDestroySessionCompleteDelegate::CreateUObject(this, &UPixoMultiplayerSubsystem::OnDestroySessionComplete);
-
-	GConfig->GetBool(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("bIsMultiplayerEnabled"), bMultiplayerEnabled, GGameIni);
-	GConfig->GetInt(TEXT("/Script/PixoVRMultiplayerEditor.PMultiplayerSettings"), TEXT("ServerMatchVersion"), NetworkVersion, GGameIni);
-	
-	Log("Loaded Network Version is %d.", NetworkVersion);
-
-	if (NetworkVersion < 0)
-	{
-		Error("Your network version is less than 0, just defaulting to 0.");
-		NetworkVersion = 0;
-	}
-
-	FNetworkVersion::InvalidateNetworkChecksum();
-	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPixoMultiplayerSubsystem::GetNetworkOverrideVersion);
 }
 
-int32 UPixoMultiplayerSubsystem::GetNetworkVersion()
+FString UPixoMultiplayerSubsystem::GetNetworkVersion()
 {
 	return NetworkVersion;
 }
 
 uint32 UPixoMultiplayerSubsystem::GetNetworkOverrideVersion()
 {
-	Log("Network override version is %d.", NetworkVersion);
-	return (uint32)NetworkVersion;
+	Log("Network override version is %d.", NetworkVersionValue);
+	return NetworkVersionValue;
 }
 
 void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
+	UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
 
+	if (PixoConfigSettings == nullptr)
+	{
+		FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+			SetupNetworkSettings(UpdatedSettings);
+			});
+	}
+	else
+	{
+		SetupNetworkSettings(PixoConfigSettings);
+	}
+
+	FNetworkVersion::InvalidateNetworkChecksum();
+	FNetworkVersion::GetLocalNetworkVersionOverride.BindUObject(this, &UPixoMultiplayerSubsystem::GetNetworkOverrideVersion);
+}
+
+void UPixoMultiplayerSubsystem::SetupNetworkSettings(UPixoConfigSettings* PixoConfigSettings)
+{
+	// TODO (MGruber) : Check if multiplayer information is available AND if the developer wants it enabled.
+	bMultiplayerEnabled = PixoConfigSettings->bIsMultiplayerEnabled;
+	NetworkVersion = PixoConfigSettings->ServerMatchVersion;
+
+	Log("Loaded Network Version is %s.", *NetworkVersion);
+
+	if (!NetworkVersion.IsEmpty())
+	{
+		FString NetworkHash = FMD5::HashAnsiString(*NetworkVersion);
+		NetworkVersionValue = FParse::HexNumber(*NetworkHash);
+	}
+	else
+	{
+		Error("Your network version is empty.");
+	}
 }
 
 void UPixoMultiplayerSubsystem::Deinitialize()
@@ -68,7 +90,7 @@ void UPixoMultiplayerSubsystem::Deinitialize()
 	DestroySession();
 }
 
-bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrgId, int InModuleId, FString InUserName, FString InModuleVersion)
+bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 {
 	if (CurrentSearch.IsValid())
 	{
@@ -79,7 +101,43 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrg
 		}
 	}
 
-	UGameInstance* GameInstance = GetWorld()->GetGameInstance();
+	UWorld* World = nullptr;
+#if WITH_EDITOR
+	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
+	if (GIsEditor && EEngine != nullptr)
+	{
+#if ENGINE_MAJOR_VERSION >= 5
+		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
+		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
+#else
+		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
+#endif
+	}
+#endif
+
+	if (!GIsEditor && World == nullptr && GEngine != nullptr)
+	{
+		World = GEngine->GetWorld();
+	}
+
+	UGameInstance* GameInstance = World->GetGameInstance();
+
+	UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
+	UPixoAuth* AuthSystem = GEngine->GetEngineSubsystem<UPixoAuth>();
+
+	if (!AuthSystem->IsLoggedIn())
+	{
+		Log("No user logged in.");
+		return false;
+	}
+
+	FUserSessionData CurrentUser = AuthSystem->CurrentActiveLogin;
+	FString SessionToken = CurrentUser.SessionToken;
+
+	int OrgId = CurrentUser.OrgId;
+	int ModuleId = PixoConfigSettings->ModuleId;
+	FString UserName = CurrentUser.FirstName + TEXT(" ") + CurrentUser.LastName;
+	FString ModuleVersion = PixoConfigSettings->ModuleVersion;
 
 	if (GameInstance)
 	{
@@ -100,10 +158,12 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds, int InOrg
 			{
 				Log("We have a valid session.");
 				CurrentSearch = MakeShareable(new FOnlineSessionSearch());
-				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), InOrgId, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), InModuleId, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), InUserName, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), InModuleVersion, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), OrgId, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), ModuleId, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), UserName, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), ModuleVersion, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), SessionToken, EOnlineComparisonOp::Equals);
+				CurrentSearch->QuerySettings.Set(FName(TEXT("ServerVersion")), NetworkVersion, EOnlineComparisonOp::Equals);
 				CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
 
 				TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
@@ -175,15 +235,15 @@ void UPixoMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoin
 {
 	bool bJoinSuccessful = false;
 	FString URL;
-	if(Result == EOnJoinSessionCompleteResult::Success)
+	if (Result == EOnJoinSessionCompleteResult::Success)
 	{
 		IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
-		if(OnlineSubsystem)
+		if (OnlineSubsystem)
 		{
 			bJoinSuccessful = true;
 
 			IOnlineSessionPtr Sessions = OnlineSubsystem->GetSessionInterface();
-			if(!Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, URL))
+			if (!Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, URL))
 			{
 				Warn("Failed to travel to session upon joining it");
 				bJoinSuccessful = false;
@@ -192,13 +252,13 @@ void UPixoMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoin
 			JoinSessionComplete.Broadcast(SessionName, true);
 		}
 	}
-	
+
 	JoinSessionComplete.Broadcast(SessionName, bJoinSuccessful);
 
 	if (bJoinSuccessful)
 	{
 		Log("Client is traveling.");
-		
+
 		APlayerController* const PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
 		PlayerController->ClientTravel(URL, TRAVEL_Absolute);
 	}
@@ -213,7 +273,7 @@ UGameInstance* UPixoMultiplayerSubsystem::GetGameInstance()
 	}
 
 	UWorld* World = nullptr;
-	
+
 #if WITH_EDITOR
 	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
 	if (GIsEditor && EEngine != nullptr)

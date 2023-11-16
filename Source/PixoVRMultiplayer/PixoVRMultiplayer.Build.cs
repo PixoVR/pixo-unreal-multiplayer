@@ -27,8 +27,6 @@ namespace UnrealBuildTool.Rules
 				}
 			);
 
-			//Logger.LogInformation(String.Format("Unreal version {0}.{1}.{2}", Target.Version.MajorVersion, Target.Version.MinorVersion, Target.Version.PatchVersion));
-
 			PublicDependencyModuleNames.AddRange(
 				new string[]
 				{
@@ -36,11 +34,10 @@ namespace UnrealBuildTool.Rules
 					"HTTP",
 					"Json",
 					"JsonUtilities",
-					"OnlineSubsystem",
 					"OnlineSubsystemUtils",
 					"Agones",
 					"PixoConfig",
-					"PixoAuth",
+					"PixoAuth"
 					// ... add other public dependencies that you statically link with here ...
 				}
 			);
@@ -51,26 +48,20 @@ namespace UnrealBuildTool.Rules
 					"Engine",
 					"Sockets",
 					"Networking",
+					"OnlineSubsystem",
+					"Json",
 					"WebSockets"
 				}
 			);
 
 			if (Target.bBuildEditor == true)
 			{
-				PrivateDependencyModuleNames.AddRange(
-					new string[] {
-						"UnrealEd"
-					}
-				);
+				PrivateDependencyModuleNames.Add("UnrealEd");
 			}
 
 			if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
 			{
-				PublicDependencyModuleNames.AddRange(
-					new string[] {
-						"OnlineBase",
-					}
-				);
+				PublicDependencyModuleNames.Add("OnlineBase");
 			}
 		}
 	}

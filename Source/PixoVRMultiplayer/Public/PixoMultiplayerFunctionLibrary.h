@@ -1,0 +1,29 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "PixoMultiplayerTypes.h"
+#include "PixoMultiplayerFunctionLibrary.generated.h"
+
+/**
+ * 
+ */
+UCLASS(Blueprintable)
+class PIXOVRMULTIPLAYER_API UPixoMultiplayerFunctionLibrary : public UBlueprintFunctionLibrary
+{
+	GENERATED_BODY()
+	
+public:
+
+	UPixoMultiplayerFunctionLibrary();
+
+public:
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static bool FindSessions(float InTimeoutInSeconds = 120.f);
+
+	/*UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static FFindSessionsComplete& OnFindSessionsComplete();*/
+};

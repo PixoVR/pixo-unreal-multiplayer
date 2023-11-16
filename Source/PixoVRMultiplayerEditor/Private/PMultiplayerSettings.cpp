@@ -16,14 +16,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogPMultiplayerSettings, Log, All);
 UPMultiplayerSettings::UPMultiplayerSettings(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	ServerRegion = EPMultiplayerRegions::NA_PRODUCTION;
-	ServerURI = ResolveRegionURL(ServerRegion);
+	ServerURI = TEXT("");
 	bIsMultiplayerEnabled = true;
-}
-
-FString UPMultiplayerSettings::ResolveRegionURL(EPMultiplayerRegions MultiplayerServerRegion)
-{
-	return UPMultiplayerFunctionLibrary::ResolveRegionURL(MultiplayerServerRegion);
 }
 
 void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent)
@@ -31,19 +25,6 @@ void UPMultiplayerSettings::PostEditChangeProperty(FPropertyChangedEvent& Proper
 #if WITH_EDITOR
 	if (PropertyChangedEvent.Property != nullptr)
 	{
-		const FName PropertyName(PropertyChangedEvent.Property->GetFName());
-		if (PropertyName == GET_MEMBER_NAME_CHECKED(UPMultiplayerSettings, ServerRegion))
-		{
-			ServerURI = ResolveRegionURL(ServerRegion);
-
-			if (UPMultiplayerSettings* Settings = GetMutableDefault<UPMultiplayerSettings>())
-			{
-				Settings->ServerURI = ServerURI;
-				Settings->UpdateSinglePropertyInConfigFile(
-					Settings->GetClass()->FindPropertyByName(
-						GET_MEMBER_NAME_CHECKED(UPMultiplayerSettings, ServerURI)), Settings->GetDefaultConfigFilename());
-			}
-		}
 	}
 #endif
 	if (PropertyChangedEvent.ChangeType != EPropertyChangeType::Interactive)

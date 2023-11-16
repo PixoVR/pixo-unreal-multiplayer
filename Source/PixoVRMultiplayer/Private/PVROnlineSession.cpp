@@ -82,7 +82,7 @@ FPVROnlineSession::FPVROnlineSession(class FPVROSubsystem* InSubsystem) :
 		void { CancelFindSessions(); }
 	);
 	Subsystem->WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) ->
-		void { if (StatusCode != 1006) { CancelFindSessions(); } }
+		void { CancelFindSessions(); }
 	);
 	Subsystem->WebSocket.OnWebSocketMessageReceived().AddLambda([&](const FString& Message) ->
 		void { HandleMessageReceived(Message); }
@@ -102,8 +102,12 @@ void FPVROnlineSession::HandleMessageReceived(const FString& InJsonMessage)
 	}
 	else
 	{
-		Log("Successfully deserialized the websocket message.")
-		bool bHasError = JsonMessageObject->GetBoolField("error");
+		Log("Successfully deserialized the websocket message.");
+		bool bHasError = false;
+		if (JsonMessageObject->HasField("error"))
+		{
+			bHasError = JsonMessageObject->GetBoolField("error");
+		}
 		if (!bHasError)
 		{
 			Log("Doesn't have an error. Checking to see if we found a match.");
@@ -246,7 +250,6 @@ bool FPVROnlineSession::CreateSession(int32 HostingPlayerNum, FName SessionName,
 #else
 			Session->OwningUserId = MakeShareable(new FUniqueNetIdPixoVR(FString::Printf(TEXT("%d"), HostingPlayerNum)));
 #endif
-			// We should fill this in with the users name from Apex somehow or somehow otherwise set.
 			Session->OwningUserName = FString(TEXT("PVROUserName"));
 		}
 		
@@ -735,8 +738,7 @@ void FPVROnlineSession::GetHostAndPort(int32& Host, int32& Port, const FString& 
 		}
 		else
 		{
-			// TODO SocketSubsystem issue?
-			Warn("FindSession: No SocketSubsystem found.");
+			Warn("GetHostAndPort: No SocketSubsystem found.");
 		}
 	}
 	else

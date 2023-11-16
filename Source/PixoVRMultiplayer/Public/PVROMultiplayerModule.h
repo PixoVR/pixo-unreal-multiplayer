@@ -19,6 +19,8 @@ public:
 	virtual void StartupModule() override;
 	virtual void ShutdownModule() override;
 
+	virtual void OnPostEngineInit();
+
 	static inline FPVROMultiplayerModule& Get()
 	{
 		return FModuleManager::LoadModuleChecked<FPVROMultiplayerModule>("PixoVRMultiplayer");

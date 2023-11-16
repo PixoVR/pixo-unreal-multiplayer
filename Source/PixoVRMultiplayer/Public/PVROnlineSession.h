@@ -13,7 +13,6 @@
 #include "OnlineDelegateMacros.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "PVROBeacon.h"
-#include "PVROFindServerTask.h"
 #include "PVROMultiplayerSessionInfo.h"
 #include "PVROPackage.h"
 

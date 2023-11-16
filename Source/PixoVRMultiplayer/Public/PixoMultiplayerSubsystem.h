@@ -3,12 +3,10 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Subsystems/GameInstanceSubsystem.h"
+#include "Subsystems/EngineSubsystem.h"
 #include "Interfaces/OnlineSessionInterface.h"
-#include "PMultiplayerSubsystem.generated.h"
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FFindSessionsComplete, bool, Success, bool, bAutoJoining);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FJoinSessionComplete, FName, SessionName, bool, Success);
+#include "PixoMultiplayerTypes.h"
+#include "PixoMultiplayerSubsystem.generated.h"
 
 /**
 	\class UPixoMultiplayerSubsystem
@@ -18,7 +16,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FJoinSessionComplete, FName, Sessio
 	matchmaking and join sessions.
  */
 UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Multiplayer")
-class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UGameInstanceSubsystem
+class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()
 
@@ -31,7 +29,7 @@ public:
 	virtual void Deinitialize() override;
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	bool FindSessions(float InTimeoutInSeconds = 120.f, int InOrgId = -1, int InModuleId = -1, FString InUserName = "", FString InModuleVersion = "");
+	bool FindSessions(float InTimeoutInSeconds = 120.f);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool JoinFirstSession();
@@ -40,7 +38,7 @@ public:
 	void DestroySession();
 
 	UFUNCTION(BlueprintPure, Category = "PixoVR|Multiplayer")
-	int32 GetNetworkVersion();
+	FString GetNetworkVersion();
 
 public:
 	
@@ -67,6 +65,7 @@ private:
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
 	uint32 GetNetworkOverrideVersion();
+	void SetupNetworkSettings(class UPixoConfigSettings* PixoConfigSettings);
 
 private:
 
@@ -83,5 +82,6 @@ private:
 	FDelegateHandle OnEndSessionCompleteDelegateHandle;
 	FDelegateHandle OnDestroySessionCompleteDelegateHandle;
 
-	int32 NetworkVersion;
+	FString NetworkVersion;
+	uint32 NetworkVersionValue;
 };

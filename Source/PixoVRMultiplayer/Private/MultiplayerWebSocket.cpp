@@ -2,6 +2,9 @@
 
 #include "MultiplayerWebSocket.h"
 #include "WebSocketsModule.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
+#include "Async/Async.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogMultiplayerWebSocket, Log, All);
 
@@ -39,37 +42,36 @@ void MultiplayerWebSocket::Disconnect()
 	WebSocket = nullptr;
 }
 
-bool MultiplayerWebSocket::AttemptConnect(FString Uri, FString Protocol, FString AuthorizationKey)
+bool MultiplayerWebSocket::AttemptConnect(const FString& Uri, const FString& Protocol, const FString& AuthenticationKey)
 {
 	Log("Connecting to websocket at %s", *Uri);
-	if (SocketToken != AuthorizationKey)
-	{
-		SocketToken = AuthorizationKey;
-		if (WebSocket.IsValid() && WebSocket->IsConnected())
-			WebSocket->Close();
 
-		//@malcolm, what is this?  I commented it out!
-		//WebSocket == nullptr;
-	}
+	if (AuthenticationKey.IsEmpty())
+		return false;
 
 	if (WebSocket.IsValid() && WebSocket->IsConnected())
 		return false;
 
 	SocketUri = Uri;
-	SocketProtocol = Protocol;
 
-	if (Protocol.Len() <= 0)
+	if (Protocol.IsEmpty())
 	{
-		int SchemeSeparatorIndex = SocketUri.Find(TEXT("://"));
-		Protocol = SocketUri.Left(SchemeSeparatorIndex);
+		FString UrlPart;
+		Uri.Split(TEXT("://"), &SocketProtocol, &UrlPart);
 	}
+	else
+	{
+		SocketProtocol = Protocol;
+	}
+
 
 	PendingWebsocketRequests.Empty();
 
-	if (!WebSocket.IsValid())
+	if (!WebSocket.IsValid() || CurrentKey != AuthenticationKey)
 	{
 		Log("Setting up the socket.");
-		SetupSocket(WebSocket, Uri, Protocol, AuthorizationKey);
+		CurrentKey = AuthenticationKey;
+		SetupSocket(WebSocket, Uri, Protocol, CurrentKey);
 	}
 
 	if (WebSocket)
@@ -93,9 +95,12 @@ bool MultiplayerWebSocket::IsWebsocketConnected()
 	return false;
 }
 
-void MultiplayerWebSocket::RequestMatchMake(int OrgId, int ModuleId)
+void MultiplayerWebSocket::RequestMatchMake(int OrgId, int ModuleId, const FString& ServerVersion)
 {
-	FString JsonString = FString::Format(TEXT("{ \"OrgId\": {0}, \"ModuleId\": {1}}"), { FStringFormatArg(OrgId), FStringFormatArg(ModuleId) });
+	FString JsonString = FString::Format(TEXT("{ \"moduleId\": {0}, \"serverVersion\": \"{1}\" }"),
+		{ FStringFormatArg(ModuleId), FStringFormatArg(ServerVersion) });
+
+	Log("Sending %s for matchmaking.", *JsonString);
 	PendingWebsocketRequests.Add(MultiplayerRequestData{ MultiplayerWebSocketRequestType::MatchMake, JsonString });
 
 	if (WebSocket.IsValid() && WebSocket->IsConnected())
@@ -104,48 +109,53 @@ void MultiplayerWebSocket::RequestMatchMake(int OrgId, int ModuleId)
 	}
 }
 
-void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, FString Uri, FString Protocol, FString AuthorizationKey)
+void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FString& Uri, const FString& Protocol, const FString& AuthenticationKey)
 {
-	//if (!&FWebSocketsModule::Get())
-	//{
-	//	return;
-	//}
-	
-	TMap<FString, FString> HeaderMap;
-	HeaderMap.Add("Authorization Bearer", AuthorizationKey);
-	Socket = FWebSocketsModule::Get().CreateWebSocket(Uri, Protocol, HeaderMap);
+	TMap<FString, FString> Headers;
+	Headers.Add("Authorization", "Bearer: " + AuthenticationKey);
+
+	Socket = FWebSocketsModule::Get().CreateWebSocket(Uri, Protocol, Headers);
 
 	Socket->OnConnected().AddLambda([&]() -> void {
 		Log("WebSocket connected.");
-		ProcessNextRequest();
-		SocketConnectedEvent.Broadcast();
+		AsyncTask(ENamedThreads::GameThread, [this] {
+			ProcessNextRequest();
+			SocketConnectedEvent.Broadcast();
+			});
 		});
 
 	Socket->OnConnectionError().AddLambda([&](const FString& Error) -> void {
 		Error("Failed to connect with error: %s", *Error);
-		CleanUpRequests();
-		SocketConnectFailedEvent.Broadcast(Error);
+		AsyncTask(ENamedThreads::GameThread, [this, Error] {
+			CleanUpRequests();
+			SocketConnectFailedEvent.Broadcast(Error);
+			});
 		});
 
-	Socket->OnClosed().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) -> void {
+	Socket->OnClosed().AddLambda([&, Uri, Protocol, AuthenticationKey](int32 StatusCode, const FString& Reason, bool bWasClean) -> void {
 		Log("Socket closed with status %d, for reason %s", StatusCode, *Reason);
-		CleanUpRequests();
-		SocketDisconnectedEvent.Broadcast(StatusCode, Reason, bWasClean);
-		// Bad close caused by underlying WebSocket implementation. Only happens in the editor.
-		if (StatusCode == 1006 && bShouldRestartOnBadClose)
-		{
-			AttemptConnect(SocketUri, SocketProtocol);
-			if (bShouldReplayLastRequestOnBadClose && LastWebSocketRequest.RequestType != MultiplayerWebSocketRequestType::Invalid)
+		AsyncTask(ENamedThreads::GameThread, [this, StatusCode, Reason, bWasClean, Uri, Protocol, AuthenticationKey] {
+			CleanUpRequests();
+			SocketDisconnectedEvent.Broadcast(StatusCode, Reason, bWasClean);
+			// Bad close caused by underlying WebSocket implementation. Only happens in the editor.
+			if (StatusCode == 1006 && bShouldRestartOnBadClose)
 			{
-				PendingWebsocketRequests.Add(LastWebSocketRequest);
+				AttemptConnect(Uri, Protocol, AuthenticationKey);
+				if (bShouldReplayLastRequestOnBadClose && LastWebSocketRequest.RequestType != MultiplayerWebSocketRequestType::Invalid)
+				{
+					PendingWebsocketRequests.Add(LastWebSocketRequest);
+				}
 			}
-		}
+			});
 		});
 
 	Socket->OnMessage().AddLambda([&](const FString& Message) -> void {
-		Log("Socket received message %s", *Message);
-		SocketMessageReceivedEvent.Broadcast(Message);
-		LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
+		AsyncTask(ENamedThreads::GameThread, [this, Message] {
+			Log("Socket received message %s", *Message);
+			SocketMessageReceivedEvent.Broadcast(Message);
+			LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
+			WebSocket->Close();
+			});
 		});
 
 	Socket->OnRawMessage().AddLambda([&](const void* Data, SIZE_T Size, SIZE_T BytesRemaining) -> void {
@@ -154,9 +164,19 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, FString U
 		});
 
 	Socket->OnMessageSent().AddLambda([&](const FString& MessageString) -> void {
-		Log("Apex message sent.");
-		ProcessNextRequest();
+		Log("Multiplayer message sent: %s", *MessageString);
+		AsyncTask(ENamedThreads::GameThread, [this, MessageString] {
+			ProcessNextRequest();
+			});
 		});
+}
+
+bool MultiplayerWebSocket::DeserializeJson(const FString& JsonString, TSharedPtr<FJsonObject>& OutJsonObject)
+{
+	OutJsonObject = MakeShareable(new FJsonObject);
+	TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(*JsonString);
+
+	return FJsonSerializer::Deserialize(Reader, OutJsonObject);
 }
 
 void MultiplayerWebSocket::ProcessNextRequest()
@@ -185,14 +205,16 @@ void MultiplayerWebSocket::CleanUpRequests()
 	PendingWebsocketRequests.Empty();
 }
 
-void MultiplayerWebSocket::SendData(FString Data)
+void MultiplayerWebSocket::SendData(const FString& Data)
 {
-	if (!WebSocket->IsConnected())
-	{
-		return;
-	}
+	AsyncTask(ENamedThreads::GameThread, [this, Data] {
+		if (!WebSocket->IsConnected())
+		{
+			return;
+		}
 
-	WebSocket->Send(Data);
+		WebSocket->Send(Data);
+		});
 }
 
 #undef Fatal

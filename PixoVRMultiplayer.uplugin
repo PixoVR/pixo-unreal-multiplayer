@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.1.0",
+	"VersionName": "1.2.0",
 	"FriendlyName": "PixoVR Multiplayer",
 	"Description": "Multiplayer Subsystem for connecting to the PixoVR Platform API",
 	"Category": "PixoVR",
@@ -34,14 +34,6 @@
 			"EnabledByDefault": true
 		}
 	],
-
-	"LocalizationTargets": [
-		{
-			"Name": "PixoVRMultiplayer",
-			"LoadingPolicy": "Always"
-		}
-	],
-
 	"Plugins": [
 		{
 			"Name": "PixoCore",
