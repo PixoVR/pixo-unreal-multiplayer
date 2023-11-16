@@ -9,12 +9,15 @@ UPixoMultiplayerFunctionLibrary::UPixoMultiplayerFunctionLibrary()
 {
 }
 
-bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds)
+bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds, bool bAutoJoinSession)
 {
-	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessions(InTimeoutInSeconds);
+	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
+	MultiplayerSubsystem->bAutoJoinSession = bAutoJoinSession;
+	return MultiplayerSubsystem->FindSessions(InTimeoutInSeconds);
 }
 
-//FFindSessionsComplete& UPixoMultiplayerFunctionLibrary::OnFindSessionsComplete()
-//{
-//	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessionsComplete;
-//}
+bool UPixoMultiplayerFunctionLibrary::JoinFirstSession()
+{
+	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
+	return MultiplayerSubsystem->JoinFirstSession();
+}

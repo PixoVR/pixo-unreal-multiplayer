@@ -22,7 +22,10 @@ public:
 public:
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	static bool FindSessions(float InTimeoutInSeconds = 120.f);
+	static bool FindSessions(float InTimeoutInSeconds = 120.f, bool bAutoJoinSession = true);
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static bool JoinFirstSession();
 
 	/*UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	static FFindSessionsComplete& OnFindSessionsComplete();*/

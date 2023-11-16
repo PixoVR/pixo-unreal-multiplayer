@@ -54,12 +54,18 @@ void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	if (PixoConfigSettings == nullptr)
 	{
-		FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
-			SetupNetworkSettings(UpdatedSettings);
+		FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* LoadedSettings) -> void {
+			LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+				SetupNetworkSettings(UpdatedSettings);
+			});
+			SetupNetworkSettings(LoadedSettings);
 		});
 	}
 	else
 	{
+		PixoConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+			SetupNetworkSettings(UpdatedSettings);
+		});
 		SetupNetworkSettings(PixoConfigSettings);
 	}
 
