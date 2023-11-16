@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "1.2.0",
+	"VersionName": "1.3.0",
 	"FriendlyName": "PixoVR Multiplayer",
 	"Description": "Multiplayer Subsystem for connecting to the PixoVR Platform API",
 	"Category": "PixoVR",
@@ -53,6 +53,14 @@
 		},
 		{
 			"Name": "OnlineSubsystemUtils",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoCore",
+			"Enabled": true
+		},
+		{
+			"Name": "PixoAuth",
 			"Enabled": true
 		}
 	]
