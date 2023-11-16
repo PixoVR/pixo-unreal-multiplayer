@@ -40,7 +40,7 @@ public:
 	virtual IOnlineEntitlementsPtr GetEntitlementsInterface() const override;
 	virtual IOnlineLeaderboardsPtr GetLeaderboardsInterface() const override;
 	virtual IOnlineVoicePtr GetVoiceInterface() const override;
-	virtual IOnlineExternalUIPtr GetExternalUIInterface() const override;	
+	virtual IOnlineExternalUIPtr GetExternalUIInterface() const override;
 	virtual IOnlineTimePtr GetTimeInterface() const override;
 	virtual IOnlineIdentityPtr GetIdentityInterface() const override;
 	virtual IOnlineTitleFilePtr GetTitleFileInterface() const override;
@@ -67,7 +67,7 @@ public:
 	virtual FText GetOnlineServiceName() const override;
 
 	// FTickerObjectBase
-	
+
 	virtual bool Tick(float DeltaTime) override;
 
 PACKAGE_SCOPE:
@@ -109,11 +109,10 @@ private:
 	FPVROIdentityPtr IdentityInterface;
 
 public:
-	
+
 	bool ConnectWebsocket(FString URL, FString AuthenticationKey);
 
 	bool FindSessions(const TSharedRef<FOnlineSessionSearch>& SearchSettings);
 };
 
 typedef TSharedPtr<FPVROSubsystem, ESPMode::ThreadSafe> FPVROSubsystemPtr;
-

@@ -141,10 +141,10 @@ bool FPVROSubsystem::Tick(float DeltaTime)
 		return false;
 	}
 
- 	if (SessionInterface.IsValid())
- 	{
- 		SessionInterface->Tick(DeltaTime);
- 	}
+	if (SessionInterface.IsValid())
+	{
+		SessionInterface->Tick(DeltaTime);
+	}
 
 	return true;
 }
@@ -170,29 +170,29 @@ bool FPVROSubsystem::Init()
 			FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* LoadedSettings) -> void {
 				LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
 					SetupSettings(UpdatedSettings);
-				});
+					});
 
 				SetupSettings(LoadedSettings);
-			});
+				});
 		}
 		else
 		{
 			ConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
 				SetupSettings(UpdatedSettings);
-			});
+				});
 
 			SetupSettings(ConfigSettings);
 
 			Log("Multiplayer url is %s.", *MultiplayerURL);
 		}
 
- 		SessionInterface = MakeShareable(new FPVROnlineSession(this));
+		SessionInterface = MakeShareable(new FPVROnlineSession(this));
 		IdentityInterface = MakeShareable(new FPVROIdentity(this));
 
 #if !UE_SERVER
 		WebSocket.OnWebSocketConnected().AddLambda([&]() -> void { Log("Web socket connected!"); });
 		WebSocket.OnWebSocketConnectFailed().AddLambda([&](const FString& Error) -> void { Warn("Web socket failed to connect because %s", *Error); });
-		WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) -> 
+		WebSocket.OnWebSocketDisconnected().AddLambda([&](int32 StatusCode, const FString& Reason, bool bWasClean) ->
 			void { Warn("Web socket disconnected %s w/ status code %d for reason %s", bWasClean ? "cleanly" : "not cleanly", StatusCode, *Reason); });
 #endif
 	}
@@ -233,7 +233,7 @@ bool FPVROSubsystem::Shutdown()
 	{
 		SessionInterface->CancelFindSessions();
 	}
-	
+
 #define DESTRUCT_INTERFACE(Interface) \
 	if (Interface.IsValid()) \
 	{ \

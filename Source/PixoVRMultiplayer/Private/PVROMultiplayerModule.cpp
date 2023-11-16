@@ -32,7 +32,7 @@ public:
 		FPVROSubsystemPtr OnlineSub = MakeShared<FPVROSubsystem, ESPMode::ThreadSafe>(InstanceName);
 		if (OnlineSub->IsEnabled())
 		{
-			if(!OnlineSub->Init())
+			if (!OnlineSub->Init())
 			{
 				Warn("PixoVR API failed to initialize!");
 				OnlineSub->Shutdown();
@@ -120,7 +120,7 @@ void FPVROMultiplayerModule::ShutdownModule()
 {
 	FOnlineSubsystemModule& OSS = FModuleManager::GetModuleChecked<FOnlineSubsystemModule>("OnlineSubsystem");
 	OSS.UnregisterPlatformService(PVR_MP_SUBSYSTEM);
-	
+
 	delete Factory;
 	Factory = NULL;
 }

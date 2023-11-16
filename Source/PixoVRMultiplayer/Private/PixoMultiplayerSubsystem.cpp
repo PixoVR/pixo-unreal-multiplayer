@@ -1,6 +1,5 @@
 // Copyright 2023 PixoVR Corp. All Rights Reserved.
 
-
 #include "PixoMultiplayerSubsystem.h"
 #include "GenericPlatform/GenericPlatformMisc.h"
 #include "Engine/LocalPlayer.h"
@@ -242,15 +241,15 @@ void UPixoMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoin
 {
 	bool bJoinSuccessful = false;
 	FString URL;
-	if(Result == EOnJoinSessionCompleteResult::Success)
+	if (Result == EOnJoinSessionCompleteResult::Success)
 	{
 		IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
-		if(OnlineSubsystem)
+		if (OnlineSubsystem)
 		{
 			bJoinSuccessful = true;
 
 			IOnlineSessionPtr Sessions = OnlineSubsystem->GetSessionInterface();
-			if(!Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, URL))
+			if (!Sessions.IsValid() || !Sessions->GetResolvedConnectString(SessionName, URL))
 			{
 				Warn("Failed to travel to session upon joining it");
 				bJoinSuccessful = false;
@@ -259,13 +258,13 @@ void UPixoMultiplayerSubsystem::OnJoinSessionComplete(FName SessionName, EOnJoin
 			JoinSessionComplete.Broadcast(SessionName, true);
 		}
 	}
-	
+
 	JoinSessionComplete.Broadcast(SessionName, bJoinSuccessful);
 
 	if (bJoinSuccessful)
 	{
 		Log("Client is traveling.");
-		
+
 		APlayerController* const PlayerController = GetGameInstance()->GetFirstLocalPlayerController();
 		PlayerController->ClientTravel(URL, TRAVEL_Absolute);
 	}
@@ -280,7 +279,7 @@ UGameInstance* UPixoMultiplayerSubsystem::GetGameInstance()
 	}
 
 	UWorld* World = nullptr;
-	
+
 #if WITH_EDITOR
 	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
 	if (GIsEditor && EEngine != nullptr)

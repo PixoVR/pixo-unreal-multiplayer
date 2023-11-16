@@ -15,7 +15,7 @@
 	UPixoMultiplayerSubsystem contains functionality to interact with multiplayer 
 	matchmaking and join sessions.
  */
-UCLASS(BlueprintType, Blueprintable)
+UCLASS(BlueprintType, Blueprintable, DisplayName = "PixoVR Multiplayer")
 class PIXOVRMULTIPLAYER_API UPixoMultiplayerSubsystem : public UEngineSubsystem
 {
 	GENERATED_BODY()

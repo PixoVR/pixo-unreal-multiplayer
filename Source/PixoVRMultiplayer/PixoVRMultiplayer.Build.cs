@@ -2,6 +2,7 @@
 
 using System;
 using System.IO;
+
 using UnrealBuildTool;
 
 namespace UnrealBuildTool.Rules
@@ -43,7 +44,6 @@ namespace UnrealBuildTool.Rules
 
 			PrivateDependencyModuleNames.AddRange(
 				new string[] {
-					"Core",
 					"CoreUObject",
 					"Engine",
 					"Sockets",

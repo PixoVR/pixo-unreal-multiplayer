@@ -10,6 +10,7 @@
 	"DocsURL": "https://docs.pixovr.com/Multiplayer-Unreal/",
 	"EnabledByDefault": true,
 	"CanContainContent": false,
+
 	"Modules": [
 		{
 			"Name": "PixoVRMultiplayer",
@@ -22,7 +23,8 @@
 			"Type": "Editor",
 			"LoadingPhase": "Default",
 			"PlatformAllowList": [
-				"Win64"
+				"Win64",
+				"Linux"
 			]
 		},
 		{
@@ -34,20 +36,21 @@
 	],
 	"Plugins": [
 		{
-			"Name": "OnlineSubsystem",
-			"Enabled": true
-		},
-		{
-			"Name": "OnlineSubsystemUtils",
-			"Enabled": true
-		},
-		{
 			"Name": "PixoCore",
 			"Enabled": true
 		},
 		{
 			"Name": "PixoAuth",
 			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystem",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystemUtils",
+			"Enabled": true
 		}
 	]
 }
+

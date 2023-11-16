@@ -16,20 +16,20 @@ public:
 		Multiplayer Server URI, which defaults to the URL for NA Production.
 		Custom allows a user to define whatever they'd like.
 	*/
-	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Server URL"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Server URL"))
 	FString ServerURI;
 
 	/** Is Multiplayer Enabled, just a flag to let other developers know 
 		that there should be no calls made to multiplayer is disabled.
 	*/
-	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Is Multiplayer Enabled"))
 	bool bIsMultiplayerEnabled;
 
 	/** ServerMatchVersion, a general version number that the client and
 		servers use to ensure they are compatible with each other. Will 
 		require manual changes to ensure it doesn't break.
 	*/
-	UPROPERTY(Config, EditAnywhere, Category = "Pixo Multiplayer", meta = (DisplayName = "Server Match Version"))
+	UPROPERTY(Config, EditAnywhere, Category = "PixoVR|Multiplayer", meta = (DisplayName = "Server Match Version"))
 	FString ServerMatchVersion;
 
 #if WITH_EDITORONLY_DATA

@@ -6,7 +6,9 @@
 #include "MultiplayerSessionDataTypes.h"
 #include "GameFramework/Actor.h"
 #include "Interfaces/OnlineSessionInterface.h"
+
 #include "PVROnlineSession.h"
+
 #include "OnlineSessionAwareActor.generated.h"
 
 UCLASS(BlueprintType, Blueprintable)
@@ -24,28 +26,28 @@ protected:
 
 public:	
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnFindSessionsStart();
 	
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnFindSessionsComplete(bool bWasSuccessful);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnCancelFindSessionsComplete(bool bWasSuccessful);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnJoinSessionStart();
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnJoinSessionComplete(FName SessionName, EJoinSessionCompleteResult Result);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnStartSessionComplete(FName SessionName, bool bWasSuccessful);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnEndSessionComplete(FName SessionName, bool bWasSuccessful);
 
-	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Multiplayer Content|Online Session Aware|Actor")
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCosmetic, Category = "Pixo Multiplayer|Online Session Aware|Actor")
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 
 protected:

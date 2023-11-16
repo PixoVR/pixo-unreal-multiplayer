@@ -45,7 +45,7 @@ void MultiplayerWebSocket::Disconnect()
 bool MultiplayerWebSocket::AttemptConnect(const FString& Uri, const FString& Protocol, const FString& AuthenticationKey)
 {
 	Log("Connecting to websocket at %s", *Uri);
-	
+
 	if (AuthenticationKey.IsEmpty())
 		return false;
 
@@ -97,7 +97,7 @@ bool MultiplayerWebSocket::IsWebsocketConnected()
 
 void MultiplayerWebSocket::RequestMatchMake(int OrgId, int ModuleId, const FString& ServerVersion)
 {
-	FString JsonString = FString::Format(TEXT("{ \"moduleId\": {0}, \"serverVersion\": \"{1}\" }"), 
+	FString JsonString = FString::Format(TEXT("{ \"moduleId\": {0}, \"serverVersion\": \"{1}\" }"),
 		{ FStringFormatArg(ModuleId), FStringFormatArg(ServerVersion) });
 
 	Log("Sending %s for matchmaking.", *JsonString);
@@ -121,16 +121,16 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 		AsyncTask(ENamedThreads::GameThread, [this] {
 			ProcessNextRequest();
 			SocketConnectedEvent.Broadcast();
+			});
 		});
-	});
 
 	Socket->OnConnectionError().AddLambda([&](const FString& Error) -> void {
 		Error("Failed to connect with error: %s", *Error);
 		AsyncTask(ENamedThreads::GameThread, [this, Error] {
 			CleanUpRequests();
 			SocketConnectFailedEvent.Broadcast(Error);
+			});
 		});
-	});
 
 	Socket->OnClosed().AddLambda([&, Uri, Protocol, AuthenticationKey](int32 StatusCode, const FString& Reason, bool bWasClean) -> void {
 		Log("Socket closed with status %d, for reason %s", StatusCode, *Reason);
@@ -146,8 +146,8 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 					PendingWebsocketRequests.Add(LastWebSocketRequest);
 				}
 			}
+			});
 		});
-	});
 
 	Socket->OnMessage().AddLambda([&](const FString& Message) -> void {
 		AsyncTask(ENamedThreads::GameThread, [this, Message] {
@@ -155,20 +155,20 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 			SocketMessageReceivedEvent.Broadcast(Message);
 			LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
 			WebSocket->Close();
+			});
 		});
-	});
 
 	Socket->OnRawMessage().AddLambda([&](const void* Data, SIZE_T Size, SIZE_T BytesRemaining) -> void {
 		// This code will run when we receive a raw (binary) message from the server.
 		Log("A raw message was received of size %d.", Size);
-	});
+		});
 
 	Socket->OnMessageSent().AddLambda([&](const FString& MessageString) -> void {
 		Log("Multiplayer message sent: %s", *MessageString);
 		AsyncTask(ENamedThreads::GameThread, [this, MessageString] {
 			ProcessNextRequest();
+			});
 		});
-	});
 }
 
 bool MultiplayerWebSocket::DeserializeJson(const FString& JsonString, TSharedPtr<FJsonObject>& OutJsonObject)
@@ -214,7 +214,7 @@ void MultiplayerWebSocket::SendData(const FString& Data)
 		}
 
 		WebSocket->Send(Data);
-	});
+		});
 }
 
 #undef Fatal
