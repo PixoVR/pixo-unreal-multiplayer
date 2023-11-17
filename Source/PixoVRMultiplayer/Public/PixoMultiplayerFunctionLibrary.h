@@ -27,6 +27,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	static bool JoinFirstSession();
 
-	/*UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	static FFindSessionsComplete& OnFindSessionsComplete();*/
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static void DestroySession();
+
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
+	static FString GetNetworkVersion();
 };

@@ -21,3 +21,13 @@ bool UPixoMultiplayerFunctionLibrary::JoinFirstSession()
 	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
 	return MultiplayerSubsystem->JoinFirstSession();
 }
+
+void UPixoMultiplayerFunctionLibrary::DestroySession()
+{
+	GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->DestroySession();
+}
+
+FString UPixoMultiplayerFunctionLibrary::GetNetworkVersion()
+{
+	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->GetNetworkVersion();
+}
