@@ -13,8 +13,8 @@ You will also want to follow these steps in the following order.
 
 #### Matchmaking Simulator
 
-With local testing, we simply simulate the matchmaking process with an intermediate application. You can find the repository for it [here](https://github.com/PixoVR/mock-matchmaking/).
-You will need to be able to run a Golang program. The installer can be found [here](https://go.dev/doc/install).
+With local testing, we simply simulate the matchmaking process with an intermediate application. You can find the repository for it https://github.com/PixoVR/mock-matchmaking/ .
+You will need to be able to run a Golang program. The installer can be found at https://go.dev/doc/install .
 
 Once you've cloned the repository and installed Golang, you need to configure the yaml file, found in `<multiplayer-gameservers-repo-location>\local-matchmake\`
 Below is an example of what your configuration yaml will look like, along with comments on what the values are used for.
@@ -40,7 +40,7 @@ go run main.go
 
 #### Agones Sidecar
 
-Before you run your gameserver, you will need have an instance of the Agones Sidecar running. You can find the sidecar compatible with the version of Agones (v1.32.0) we use [here](https://github.com/googleforgames/agones/releases/download/v1.32.0/agonessdk-server-1.32.0.zip).
+Before you run your gameserver, you will need have an instance of the Agones Sidecar running. You can find the sidecar compatible with the version of Agones (v1.32.0) we use [here](https://github.com/googleforgames/agones/releases/download/v1.32.0/agonessdk-server-1.32.0.zip).  Other releases can be found here: https://github.com/googleforgames/agones/releases/download/ . 
 
 After you've downloaded the file and extract the sidecar files, you will only need to run the sidecar program.
 For Windows, you will want to run the following command.
