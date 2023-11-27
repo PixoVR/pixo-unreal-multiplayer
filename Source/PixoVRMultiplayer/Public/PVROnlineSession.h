@@ -10,11 +10,13 @@
 #endif
 #include "Misc/ScopeLock.h"
 #include "OnlineSessionSettings.h"
+#include "Online/OnlineSessionNames.h"
 #include "OnlineDelegateMacros.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "PVROBeacon.h"
 #include "PVROMultiplayerSessionInfo.h"
 #include "PVROPackage.h"
+
 
 class FPVROSubsystem;
 

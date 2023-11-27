@@ -38,7 +38,6 @@ namespace UnrealBuildTool.Rules
 					"Agones",
 					"PixoConfig",
 					"PixoAuth"
-					// ... add other public dependencies that you statically link with here ...
 				}
 			);
 
@@ -59,9 +58,13 @@ namespace UnrealBuildTool.Rules
 				PrivateDependencyModuleNames.Add("UnrealEd");
 			}
 
-			if (Target.Version.MajorVersion >= 5)// && Target.Version.MinorVersion >= 2)
+			if (Target.Version.MajorVersion >= 5)
 			{
 				PublicDependencyModuleNames.Add("OnlineBase");
+
+				//if (Target.Version.MinorVersion >= 2)
+				//{
+				//}
 			}
 		}
 	}
