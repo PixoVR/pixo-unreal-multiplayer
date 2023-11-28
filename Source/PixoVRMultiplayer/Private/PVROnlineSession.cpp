@@ -550,7 +550,7 @@ bool FPVROnlineSession::DestroySession(FName SessionName, const FOnDestroySessio
 		}
 		else
 		{
-			Error("There are no sessions to destroy.\nCheck against the Session Interface's Sessions before calling delete.\nWill not trigger OnDestroySession.");
+			//Error("There are no sessions to destroy.\nCheck against the Session Interface's Sessions before calling delete.\nWill not trigger OnDestroySession.");
 		}
 	}
 
@@ -706,7 +706,7 @@ bool FPVROnlineSession::CancelFindSessions()
 	}
 	else
 	{
-		Warn("Can't cancel a search that isn't in progress");
+		//Warn("Can't cancel a search that isn't in progress");
 	}
 
 	if (Return != PVRO_IO_PENDING)
