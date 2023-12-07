@@ -218,7 +218,7 @@ bool FPVROSubsystem::ConnectWebsocket(FString URL, FString AuthenticationKey)
 #if UE_SERVER
 	return false;
 #else
-	Warn("Multiplayer url is %s.", *URL);
+	Log("Multiplayer url is %s.", *URL);
 	return WebSocket.AttemptConnect(URL, TEXT(""), AuthenticationKey);
 #endif
 }
