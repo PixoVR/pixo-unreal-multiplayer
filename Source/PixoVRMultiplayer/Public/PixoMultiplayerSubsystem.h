@@ -28,8 +28,8 @@ public:
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	bool FindSessions(float InTimeoutInSeconds = 120.f);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer", meta = (WorldContext = WorldContextObject))
+	bool FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds = 120.f);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool JoinFirstSession();

@@ -9,11 +9,11 @@ UPixoMultiplayerFunctionLibrary::UPixoMultiplayerFunctionLibrary()
 {
 }
 
-bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds, bool bAutoJoinSession)
+bool UPixoMultiplayerFunctionLibrary::FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds, bool bAutoJoinSession)
 {
 	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
 	MultiplayerSubsystem->bAutoJoinSession = bAutoJoinSession;
-	return MultiplayerSubsystem->FindSessions(InTimeoutInSeconds);
+	return MultiplayerSubsystem->FindSessions(WorldContextObject, InTimeoutInSeconds);
 }
 
 bool UPixoMultiplayerFunctionLibrary::JoinFirstSession()
