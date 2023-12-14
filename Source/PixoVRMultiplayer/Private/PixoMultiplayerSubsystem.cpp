@@ -96,7 +96,7 @@ void UPixoMultiplayerSubsystem::Deinitialize()
 	DestroySession();
 }
 
-bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
+bool UPixoMultiplayerSubsystem::FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds)
 {
 	if (CurrentSearch.IsValid())
 	{
@@ -106,27 +106,6 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 			return false;
 		}
 	}
-
-	UWorld* World = nullptr;
-#if WITH_EDITOR
-	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
-	if (GIsEditor && EEngine != nullptr)
-	{
-#if ENGINE_MAJOR_VERSION >= 5
-		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
-		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
-#else
-		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
-#endif
-	}
-#endif
-
-	if (!GIsEditor && World == nullptr && GEngine != nullptr)
-	{
-		World = GEngine->GetWorld();
-	}
-
-	UGameInstance* GameInstance = World->GetGameInstance();
 
 	UPixoConfigSettings* PixoConfigSettings = FPixoConfigModule::Get().GetSettings();
 	UPixoAuth* AuthSystem = GEngine->GetEngineSubsystem<UPixoAuth>();
@@ -145,42 +124,50 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 	FString UserName = CurrentUser.FirstName + TEXT(" ") + CurrentUser.LastName;
 	FString ModuleVersion = PixoConfigSettings->ModuleVersion;
 
-	if (GameInstance)
+	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
+	if (World != nullptr)
 	{
-		if (!IOnlineSubsystem::IsLoaded())
+		UGameInstance* GameInstance = World->GetGameInstance();
+		if (GameInstance)
 		{
-			Warn("Online Subsystem not loaded.");
-		}
-
-		// We can remove this to make it optional.
-		DestroySession();
-
-		Log("Found game instance.");
-		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
-		{
-			Log("Got the online subsystem.");
-			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
-			if (Session.IsValid())
+			if (!IOnlineSubsystem::IsLoaded())
 			{
-				Log("We have a valid session.");
-				CurrentSearch = MakeShareable(new FOnlineSessionSearch());
-				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), OrgId, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), ModuleId, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), UserName, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), ModuleVersion, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), SessionToken, EOnlineComparisonOp::Equals);
-				CurrentSearch->QuerySettings.Set(FName(TEXT("ServerVersion")), NetworkVersion, EOnlineComparisonOp::Equals);
-				CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
+				Warn("Online Subsystem not loaded.");
+			}
 
-				TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
+			// We can remove this to make it optional.
+			DestroySession();
 
-				OnFindSessionsCompleteDelegateHandle = Session->AddOnFindSessionsCompleteDelegate_Handle(OnFindSessionsCompleteDelegate);
+			Log("Found game instance.");
+			if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
+			{
+				Log("Got the online subsystem.");
+				IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
+				if (Session.IsValid())
+				{
+					Log("We have a valid session.");
+					CurrentSearch = MakeShareable(new FOnlineSessionSearch());
+					CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), OrgId, EOnlineComparisonOp::Equals);
+					CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleID")), ModuleId, EOnlineComparisonOp::Equals);
+					CurrentSearch->QuerySettings.Set(FName(TEXT("UserName")), UserName, EOnlineComparisonOp::Equals);
+					CurrentSearch->QuerySettings.Set(FName(TEXT("ModuleVersion")), ModuleVersion, EOnlineComparisonOp::Equals);
+					CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), SessionToken, EOnlineComparisonOp::Equals);
+					CurrentSearch->QuerySettings.Set(FName(TEXT("ServerVersion")), NetworkVersion, EOnlineComparisonOp::Equals);
+					CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
 
-				ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
-				return Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), CurrentSearchReference);
+					TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
+
+					OnFindSessionsCompleteDelegateHandle = Session->AddOnFindSessionsCompleteDelegate_Handle(OnFindSessionsCompleteDelegate);
+
+				
+					ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
+					return Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), CurrentSearchReference);
+				}
 			}
 		}
 	}
+	else
+		Error("UPixoMultiplayerSubsystem::FindSessions: Couldn't get World")
 
 	Warn("No suitable Online Subsystem is available.");
 	return false;
