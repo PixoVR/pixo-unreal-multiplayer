@@ -127,6 +127,7 @@ void FPVROnlineSession::HandleMessageReceived(const FString& InJsonMessage)
 			FString ErrorMessage = JsonMessageObject->GetStringField("message");
 			Log("Websocket error: %s", *ErrorMessage);
 			CancelFindSessions();
+			TriggerOnFindSessionsCompleteDelegates(false);
 		}
 	}
 }
