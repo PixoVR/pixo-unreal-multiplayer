@@ -38,9 +38,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
 	virtual void OnSessionCreated(FName SessionName, bool bSuccessful);
 
+
 	UFUNCTION(Category = "Multiplayer | Manager")
 	void OnSetLabelSuccess(const FEmptyResponse& Response);
 
 	UFUNCTION(Category = "Multiplayer | Manager")
 	void OnSetLabelFail(const FAgonesError& Error);
+	
+public:
+	void OnServerAllocation(const FEmptyResponse& Response);
 };

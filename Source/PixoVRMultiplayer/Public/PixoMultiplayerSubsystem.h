@@ -83,4 +83,8 @@ private:
 
 	FString NetworkVersion;
 	uint32 NetworkVersionValue;
+
+#if WITH_EDITOR
+	bool bFirstFindCalled;
+#endif
 };

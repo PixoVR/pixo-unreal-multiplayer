@@ -95,7 +95,7 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 {
 	Verbose("Game server %s changed with state %s at address %s and health checks are %s", *Response.ObjectMeta.Name, *Response.Status.State, *Response.Status.Address, Response.Spec.Health.bDisabled ? TEXT("Disabled") : TEXT("Enabled"));
 
-#if UE_SERVER
+#if UE_SERVER || 1
 	if (Response.Status.State.Equals("Ready", ESearchCase::Type::IgnoreCase) && !bWasMetaDataSet)
 	{
 		Log("Server is ready.");
@@ -107,13 +107,6 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 			{
 				Fatal("No Module ID available.");
 			}
-		}
-
-		int OrgID = 0;
-		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_ORG_ID="), OrgID))
-		{
-			// This is likely stored already in the server data. Thanks Agones!
-			Error("No Org ID available.");
 		}
 
 		FString ModuleVersion = TEXT("0.1.0");
@@ -132,6 +125,14 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 
 		Log("Flagging that meta data was set.");
 		bWasMetaDataSet = true;
+
+		/*FAllocateDelegate AllocDelegate;
+		AllocDelegate.BindDynamic(this, &UMultiplayerManagerComponent::OnServerAllocation);
+
+		FAllocateDelegate AllocErrorDelegate;
+		AllocErrorDelegate.BindDynamic(this, &UMultiplayerManagerComponent::OnServerAllocationError);
+
+		AgonesSDK->Allocate(AllocDelegate, AllocErrorDelegate);*/
 	}
 #endif
 }
@@ -164,6 +165,11 @@ void UMultiplayerManagerComponent::OnSessionCreated(FName SessionName, bool bWas
 		}
 	}
 #endif
+}
+
+void UMultiplayerManagerComponent::OnServerAllocation(const FEmptyResponse& Response)
+{
+	Log("Server is allocated!");
 }
 
 #undef Verbose
