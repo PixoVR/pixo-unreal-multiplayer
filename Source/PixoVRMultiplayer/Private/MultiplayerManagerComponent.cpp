@@ -109,13 +109,6 @@ void UMultiplayerManagerComponent::OnGameServerChanged(const FGameServerResponse
 			}
 		}
 
-		int OrgID = 0;
-		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_ORG_ID="), OrgID))
-		{
-			// This is likely stored already in the server data. Thanks Agones!
-			Error("No Org ID available.");
-		}
-
 		FString ModuleVersion = TEXT("0.1.0");
 		if (!FParse::Value(FCommandLine::Get(), TEXT("-PIXOVR_MODULE_VERSION="), ModuleVersion))
 		{
@@ -164,6 +157,11 @@ void UMultiplayerManagerComponent::OnSessionCreated(FName SessionName, bool bWas
 		}
 	}
 #endif
+}
+
+void UMultiplayerManagerComponent::OnServerAllocation(const FEmptyResponse& Response)
+{
+	Log("Server is allocated!");
 }
 
 #undef Verbose

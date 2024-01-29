@@ -66,7 +66,7 @@ uint32 UPixoMultiplayerSubsystem::GetNetworkOverrideVersion()
 
 void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-
+	
 }
 
 void UPixoMultiplayerSubsystem::Deinitialize()
@@ -80,8 +80,20 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 	{
 		if (CurrentSearch->SearchState == EOnlineAsyncTaskState::InProgress)
 		{
+#if WITH_EDITOR
+			if (bFirstFindCalled)
+			{
+				Log("Already searching for a session.");
+				return false;
+			}
+			else
+			{
+				CurrentSearch = nullptr;
+			}
+#else
 			Log("Already searching for a session.");
 			return false;
+#endif
 		}
 	}
 
@@ -146,6 +158,10 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 				CurrentSearch->QuerySettings.Set(FName(TEXT("UserKey")), AuthenticationToken, EOnlineComparisonOp::Equals);
 				CurrentSearch->QuerySettings.Set(FName(TEXT("ServerVersion")), NetworkVersion, EOnlineComparisonOp::Equals);
 				CurrentSearch->TimeoutInSeconds = InTimeoutInSeconds;
+
+#if WITH_EDITOR
+				bFirstFindCalled = true;
+#endif
 
 				TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
 

@@ -137,14 +137,9 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 		AsyncTask(ENamedThreads::GameThread, [this, StatusCode, Reason, bWasClean, Uri, Protocol, AuthenticationKey] {
 			CleanUpRequests();
 			SocketDisconnectedEvent.Broadcast(StatusCode, Reason, bWasClean);
-			// Bad close caused by underlying WebSocket implementation. Only happens in the editor.
 			if (StatusCode == 1006 && bShouldRestartOnBadClose)
 			{
-				AttemptConnect(Uri, Protocol, AuthenticationKey);
-				if (bShouldReplayLastRequestOnBadClose && LastWebSocketRequest.RequestType != MultiplayerWebSocketRequestType::Invalid)
-				{
-					PendingWebsocketRequests.Add(LastWebSocketRequest);
-				}
+				Warn("There has been a bad close. This should not be happening.");
 			}
 		});
 	});
@@ -152,15 +147,19 @@ void MultiplayerWebSocket::SetupSocket(TSharedPtr<IWebSocket>& Socket, const FSt
 	Socket->OnMessage().AddLambda([&](const FString& Message) -> void {
 		AsyncTask(ENamedThreads::GameThread, [this, Message] {
 			Log("Socket received message %s", *Message);
-			SocketMessageReceivedEvent.Broadcast(Message);
-			LastWebSocketRequest.RequestType = MultiplayerWebSocketRequestType::Invalid;
 			WebSocket->Close();
+			SocketMessageReceivedEvent.Broadcast(Message);
 		});
 	});
 
 	Socket->OnRawMessage().AddLambda([&](const void* Data, SIZE_T Size, SIZE_T BytesRemaining) -> void {
 		// This code will run when we receive a raw (binary) message from the server.
 		Log("A raw message was received of size %d.", Size);
+		if (WebSocket->IsConnected())
+		{
+			Log("Closing the websocket anyways.");
+			WebSocket->Close();
+		}
 	});
 
 	Socket->OnMessageSent().AddLambda([&](const FString& MessageString) -> void {

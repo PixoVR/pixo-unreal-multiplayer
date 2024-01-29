@@ -63,12 +63,24 @@ FString UPixoMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultip
 	return TEXT("INVALID");
 }
 
-bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds)
+bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds, bool bAutoJoinSession)
 {
-	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessions(InTimeoutInSeconds);
+	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
+	MultiplayerSubsystem->bAutoJoinSession = bAutoJoinSession;
+	return MultiplayerSubsystem->FindSessions(InTimeoutInSeconds);
 }
 
-//FFindSessionsComplete& UPixoMultiplayerFunctionLibrary::OnFindSessionsComplete()
-//{
-//	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->FindSessionsComplete;
-//}
+bool UPixoMultiplayerFunctionLibrary::JoinFirstSession()
+{
+	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->JoinFirstSession();
+}
+
+void UPixoMultiplayerFunctionLibrary::DestroySession()
+{
+	GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->DestroySession();
+}
+
+FString UPixoMultiplayerFunctionLibrary::GetNetworkVersion()
+{
+	return GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>()->GetNetworkVersion();
+}
