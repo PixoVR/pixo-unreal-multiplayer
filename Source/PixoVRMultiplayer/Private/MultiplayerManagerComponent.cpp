@@ -164,6 +164,20 @@ void UMultiplayerManagerComponent::OnServerAllocation(const FEmptyResponse& Resp
 	Log("Server is allocated!");
 }
 
+void UMultiplayerManagerComponent::PlayerJoinServer(const FString& PlayerID)
+{
+#if UE_SERVER
+	AgonesSDK->PlayerConnect(PlayerID, {}, {});
+#endif
+}
+
+void UMultiplayerManagerComponent::PlayerLeaveServer(const FString& PlayerID)
+{
+#if UE_SERVER
+	AgonesSDK->PlayerDisconnect(PlayerID, {}, {});
+#endif
+}
+
 #undef Verbose
 #undef Log
 #undef Warn

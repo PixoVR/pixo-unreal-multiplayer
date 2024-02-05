@@ -5,10 +5,10 @@
 #include "PixoMultiplayerSubsystem.h"
 
 static const FString MultiplayerRegionURLArray[] = {
-	TEXT("wss://match.apex.pixovr.com/matchmake"),
-	TEXT("wss://match.apex.dev.pixovr.com/matchmake"),
-	TEXT("wss://match.apex.stage.pixovr.com/matchmake"),
-	TEXT("ws://matchsa.pixovr.com:30600/matchmaking/matchmake")
+	TEXT("wss://apex.pixovr.com/matchmaking/matchmake"),
+	TEXT("wss://apex.dev.pixovr.com/matchmaking/matchmake"),
+	TEXT("wss://apex.stage.pixovr.com/matchmaking/matchmake"),
+	TEXT("ws://saudi.apex.pixovr.com/matchmaking/matchmake")
 };
 
 static TMap<FString, EPMultiplayerRegions> MultiplayerServerRegions;
@@ -63,11 +63,11 @@ FString UPixoMultiplayerFunctionLibrary::GetStringFromMultiplayerRegion(EPMultip
 	return TEXT("INVALID");
 }
 
-bool UPixoMultiplayerFunctionLibrary::FindSessions(float InTimeoutInSeconds, bool bAutoJoinSession)
+bool UPixoMultiplayerFunctionLibrary::FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds, bool bAutoJoinSession)
 {
 	UPixoMultiplayerSubsystem* MultiplayerSubsystem = GEngine->GetEngineSubsystem<UPixoMultiplayerSubsystem>();
 	MultiplayerSubsystem->bAutoJoinSession = bAutoJoinSession;
-	return MultiplayerSubsystem->FindSessions(InTimeoutInSeconds);
+	return MultiplayerSubsystem->FindSessions(WorldContextObject, InTimeoutInSeconds);
 }
 
 bool UPixoMultiplayerFunctionLibrary::JoinFirstSession()

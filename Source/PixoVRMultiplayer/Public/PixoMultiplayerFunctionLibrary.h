@@ -38,8 +38,8 @@ public:
 
 public:
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	static bool FindSessions(float InTimeoutInSeconds = 120.f, bool bAutoJoinSession = false);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer", meta=(WorldContext = "WorldContextObject"))
+	static bool FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds = 120.f, bool bAutoJoinSession = false);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	static bool JoinFirstSession();

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<root xmlns:android="http://schemas.android.com/apk/res/android">
+	<init>
+		<log text="PixoLauncherAndroid init"/>
+	</init>
+
+	<prebuildCopies>
+	</prebuildCopies>
+
+	<proguardAdditions>
+		<insert>
+		</insert>
+	</proguardAdditions>
+
+	<resourceCopies>
+	</resourceCopies>
+
+	<androidManifestUpdates>
+		<addElements tag="application"> 
+		</addElements>
+		<addAttribute tag="application" name="android:sharedUserId" value="android.uid.system"/>
+	</androidManifestUpdates>
+
+	<gameActivityImportAdditions>
+		<insert>
+            import android.util.Log;
+        </insert>
+	</gameActivityImportAdditions>
+
+	<gameActivityClassAdditions>
+		<insert>            
+			private final static String AndroidTAG = "PixoVR-Android: ";
+            
+            public void AndroidThunkJava_LogToAndroid(int LogLevel, String Text)
+            {
+				switch (LogLevel)
+                {
+					default:
+					case 0:
+						android.util.Log.i(AndroidTAG, Text);
+                  		break;
+					case 1:
+						android.util.Log.d(AndroidTAG, Text);
+						break;
+					case 2:
+						android.util.Log.w(AndroidTAG, Text);
+						break;
+                    case 3:
+						android.util.Log.e(AndroidTAG, Text);
+						break;
+				}
+            }
+		</insert>
+	</gameActivityClassAdditions>
+
+	<gameActivityOnPauseAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnPauseAdditions>
+
+	<gameActivityOnResumeAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnResumeAdditions>
+
+	<gameActivityOnCreateAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnCreateAdditions>
+
+	<gameActivityOnActivityResultAdditions>
+		<insert>
+		</insert>
+	</gameActivityOnActivityResultAdditions>
+</root>
