@@ -66,7 +66,12 @@ uint32 UPixoMultiplayerSubsystem::GetNetworkOverrideVersion()
 
 void UPixoMultiplayerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-	
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		LogToAndroidFunction = FJavaWrapper::FindMethod(Env, FJavaWrapper::GameActivityClassID, "AndroidThunkJava_LogToAndroid", "(ILjava/lang/String;)V", false);
+	}
+#endif
 }
 
 void UPixoMultiplayerSubsystem::Deinitialize()
@@ -74,7 +79,7 @@ void UPixoMultiplayerSubsystem::Deinitialize()
 	DestroySession();
 }
 
-bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
+bool UPixoMultiplayerSubsystem::FindSessions(UObject* WorldContextObject, float InTimeoutInSeconds)
 {
 	if (CurrentSearch.IsValid())
 	{
@@ -88,6 +93,7 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 			}
 			else
 			{
+				Log("Clearing current search in FindSessions.");
 				CurrentSearch = nullptr;
 			}
 #else
@@ -95,45 +101,35 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 			return false;
 #endif
 		}
+
 	}
 
-	UWorld* World = nullptr;
-#if WITH_EDITOR
-	UEditorEngine* EEngine = Cast<UEditorEngine>(GEngine);
-	if (GIsEditor && EEngine != nullptr)
-	{
-#if ENGINE_MAJOR_VERSION >= 5
-		// lets use PlayWorld during PIE/Simulate and regular world from editor otherwise, to draw debug information
-		World = EEngine->PlayWorld != nullptr ? ToRawPtr(EEngine->PlayWorld) : EEngine->GetEditorWorldContext().World();
-#else
-		World = EEngine->PlayWorld != nullptr ? EEngine->PlayWorld : EEngine->GetEditorWorldContext().World();
-#endif
-	}
-#endif
 
-	if (!GIsEditor && World == nullptr && GEngine != nullptr)
-	{
-		World = GEngine->GetWorld();
-	}
+	UWorld* World = WorldContextObject->GetWorld();
 
+	check(World);
 	UGameInstance* GameInstance = World->GetGameInstance();
 
-	FString AuthenticationToken = UApexSDKLibrary::GetAuthToken();
+
+	FString AuthenticationToken = UApexSDKLibrary::GetAuthToken(WorldContextObject);
 	FUserSessionData UserData;
 
-	if (!UApexSDKLibrary::GetCurrentUser(UserData))
+	if (!UApexSDKLibrary::GetCurrentUser(WorldContextObject, UserData))
 	{
 		Log("No user logged in.");
 		return false;
 	}
+	GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Green, FString::Printf(TEXT("Found a valid user and got their auth token.")));
 
 	int OrgId = UserData.OrgId;
-	int ModuleId = UApexSDKLibrary::GetModuleId();
+	int ModuleId = UApexSDKLibrary::GetModuleId(WorldContextObject);
 	FString UserName = UserData.FirstName + TEXT(" ") + UserData.LastName;
-	FString ModuleVersion = UApexSDKLibrary::GetModuleVersion();
+	FString ModuleVersion = UApexSDKLibrary::GetModuleVersion(WorldContextObject);
 
 	if (GameInstance)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Cyan, FString::Printf(TEXT("Valid game instance.")));
+
 		if (!IOnlineSubsystem::IsLoaded())
 		{
 			Warn("Online Subsystem not loaded.");
@@ -145,10 +141,13 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 		Log("Found game instance.");
 		if (IOnlineSubsystem* const OnlineSubsystem = IOnlineSubsystem::Get())
 		{
+			GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Blue, FString::Printf(TEXT("Valid online subsystem.")));
+
 			Log("Got the online subsystem.");
 			IOnlineSessionPtr Session = OnlineSubsystem->GetSessionInterface();
 			if (Session.IsValid())
 			{
+				GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Purple, FString::Printf(TEXT("Valid online session found.")));
 				Log("We have a valid session.");
 				CurrentSearch = MakeShareable(new FOnlineSessionSearch());
 				CurrentSearch->QuerySettings.Set(FName(TEXT("OrgID")), OrgId, EOnlineComparisonOp::Equals);
@@ -164,10 +163,12 @@ bool UPixoMultiplayerSubsystem::FindSessions(float InTimeoutInSeconds)
 #endif
 
 				TSharedRef<FOnlineSessionSearch> CurrentSearchReference = CurrentSearch.ToSharedRef();
+				GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Red, FString::Printf(TEXT("Got the current search reference.")));
 
 				OnFindSessionsCompleteDelegateHandle = Session->AddOnFindSessionsCompleteDelegate_Handle(OnFindSessionsCompleteDelegate);
 
 				ULocalPlayer* const Player = GameInstance->GetFirstGamePlayer();
+				GEngine->AddOnScreenDebugMessage(-1, 60.0f, FColor::Yellow, FString::Printf(TEXT("Finding sessions...")));
 				return Session->FindSessions(*Player->GetPreferredUniqueNetId().GetUniqueNetId(), CurrentSearchReference);
 			}
 		}
@@ -199,6 +200,12 @@ void UPixoMultiplayerSubsystem::OnFindSessionsComplete(bool bWasSuccessful)
 
 bool UPixoMultiplayerSubsystem::JoinFirstSession()
 {
+	if (CurrentSearch == nullptr)
+	{
+		Error("Joining the first session failed because there were no sessions to join.");
+		return false;
+	}
+
 	if (CurrentSearch->SearchResults.Num() > 0)
 	{
 		return JoinSession(CurrentSearch->SearchResults[0]);
@@ -221,6 +228,7 @@ bool UPixoMultiplayerSubsystem::JoinSession(const FOnlineSessionSearchResult& Se
 			bResult = Session->JoinSession(*Player->GetPreferredUniqueNetId(), NAME_GameSession, SearchResult);
 
 			// Clear out the search upon starting to join
+			Log("Clearing current search after join session.");
 			CurrentSearch = nullptr;
 		}
 	}
@@ -357,6 +365,17 @@ void UPixoMultiplayerSubsystem::OnDestroySessionComplete(FName SessionName, bool
 			Sessions->ClearOnDestroySessionCompleteDelegate_Handle(OnDestroySessionCompleteDelegateHandle);
 		}
 	}
+}
+
+void UPixoMultiplayerSubsystem::LogToAndroid(int Severity, const FString& Text)
+{
+#if PLATFORM_ANDROID
+	if (JNIEnv* Env = FAndroidApplication::GetJavaEnv())
+	{
+		auto JavaLogText = FJavaHelper::ToJavaString(Env, Text);
+		FJavaWrapper::CallVoidMethod(Env, FJavaWrapper::GameActivityThis, LogToAndroidFunction, Severity, *JavaLogText);
+	}
+#endif
 }
 
 #undef Fatal

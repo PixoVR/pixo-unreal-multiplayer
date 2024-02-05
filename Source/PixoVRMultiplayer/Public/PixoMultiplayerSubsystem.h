@@ -6,6 +6,14 @@
 #include "Subsystems/EngineSubsystem.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "PixoMultiplayerTypes.h"
+
+#if PLATFORM_ANDROID
+#include "Android/AndroidJNI.h"
+#include "Android/AndroidApplication.h"
+
+#include <android_native_app_glue.h>
+#endif
+
 #include "PixoMultiplayerSubsystem.generated.h"
 
 /**
@@ -28,8 +36,8 @@ public:
 
 	virtual void Deinitialize() override;
 
-	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
-	bool FindSessions(float InTimeoutInSeconds = 120.f);
+	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer", meta = (WorldContext = "WorldContextObject"))
+	bool FindSessions(UObject* WorldContextObject = nullptr, float InTimeoutInSeconds = 120.f);
 
 	UFUNCTION(BlueprintCallable, Category = "PixoVR|Multiplayer")
 	bool JoinFirstSession();
@@ -66,7 +74,13 @@ private:
 
 	uint32 GetNetworkOverrideVersion();
 
+	void LogToAndroid(int Severity, const FString& Text);
+
 private:
+
+#if PLATFORM_ANDROID
+	jmethodID LogToAndroidFunction;
+#endif
 
 	TSharedPtr<FOnlineSessionSearch> CurrentSearch;
 

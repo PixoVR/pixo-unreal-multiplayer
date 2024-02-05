@@ -62,6 +62,16 @@ namespace UnrealBuildTool.Rules
 			{
 				PublicDependencyModuleNames.Add("OnlineBase");
 			}
+
+			if (Target.Platform == UnrealTargetPlatform.Android)
+			{
+				PublicDependencyModuleNames.Add("Launch");
+				string PluginPath = Utils.MakePathRelativeTo(ModuleDirectory, Target.RelativeEnginePath);
+				AdditionalPropertiesForReceipt.Add(
+					"AndroidPlugin",
+					Path.Combine(PluginPath, "Android_UPL.xml")
+				);
+			}
 		}
 	}
 }

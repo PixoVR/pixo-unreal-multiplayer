@@ -33,11 +33,16 @@ public:
 	bool bWasMetaDataSet;
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
+	void PlayerJoinServer(const FString& PlayerID);
+	
+	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
+	void PlayerLeaveServer(const FString& PlayerID);
+
+	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
 	virtual void OnGameServerChanged(const FGameServerResponse& Response);
 
 	UFUNCTION(BlueprintCallable, Category = "Multiplayer | Manager")
 	virtual void OnSessionCreated(FName SessionName, bool bSuccessful);
-
 
 	UFUNCTION(Category = "Multiplayer | Manager")
 	void OnSetLabelSuccess(const FEmptyResponse& Response);
