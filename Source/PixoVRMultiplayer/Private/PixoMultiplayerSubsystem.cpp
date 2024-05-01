@@ -126,12 +126,12 @@ bool UPixoMultiplayerSubsystem::FindSessions(UObject* WorldContextObject, float 
 		return false;
 	}
 
-	FUserSessionData CurrentUser = AuthSystem->CurrentActiveLogin;
-	FString SessionToken = CurrentUser.SessionToken;
+	FPLoginData CurrentUser = AuthSystem->CurrentActiveLogin;
+	FString SessionToken = CurrentUser.Token;
 
-	int OrgId = CurrentUser.OrgId;
+	int OrgId = CurrentUser.User.OrgId;
 	int ModuleId = PixoConfigSettings->ModuleId;
-	FString UserName = CurrentUser.FirstName + TEXT(" ") + CurrentUser.LastName;
+	FString UserName = CurrentUser.User.FirstName + TEXT(" ") + CurrentUser.User.LastName;
 	FString ModuleVersion = PixoConfigSettings->ModuleVersion;
 
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
