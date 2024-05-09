@@ -168,18 +168,18 @@ bool FPVROSubsystem::Init()
 		if (ConfigSettings == nullptr)
 		{
 			FPixoConfigModule::Get().OnSettingsLoaded.AddLambda([&](UPixoConfigSettings* LoadedSettings) -> void {
-				LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+				SettingsChangedHandle = LoadedSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
 					SetupSettings(UpdatedSettings);
-					});
+				});
 
 				SetupSettings(LoadedSettings);
-				});
+			});
 		}
 		else
 		{
-			ConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
+			SettingsChangedHandle = ConfigSettings->OnStaticSettingsChanged.AddLambda([&](UPixoConfigSettings* UpdatedSettings) -> void {
 				SetupSettings(UpdatedSettings);
-				});
+			});
 
 			SetupSettings(ConfigSettings);
 
@@ -206,6 +206,7 @@ bool FPVROSubsystem::Init()
 
 void FPVROSubsystem::SetupSettings(UPixoConfigSettings* Settings)
 {
+	ModuleVersion.Reset();
 	ModuleVersion = Settings->ModuleVersion;
 	ModuleId = Settings->ModuleId;
 	MultiplayerURL = Settings->MatchmakingURL;
@@ -228,6 +229,12 @@ bool FPVROSubsystem::Shutdown()
 	FOnlineSubsystemImpl::Shutdown();
 
 	WebSocket.Disconnect();
+
+	UPixoConfigSettings* ConfigSettings = FPixoConfigModule::Get().GetSettings();
+	if (ConfigSettings)
+	{
+		ConfigSettings->OnStaticSettingsChanged.Remove(SettingsChangedHandle);
+	}
 
 	if (SessionInterface.IsValid())
 	{
