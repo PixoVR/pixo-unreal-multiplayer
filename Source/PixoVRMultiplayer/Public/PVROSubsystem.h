@@ -108,6 +108,8 @@ private:
 
 	FPVROIdentityPtr IdentityInterface;
 
+	FDelegateHandle SettingsChangedHandle;
+
 public:
 
 	bool ConnectWebsocket(FString URL, FString AuthenticationKey);
