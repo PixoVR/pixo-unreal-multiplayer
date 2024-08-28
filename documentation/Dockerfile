@@ -1,34 +1,26 @@
 
-#FROM	docs-docker-base
-FROM	gcr.io/pixo-bootstrap/docs-docker-base:latest
+FROM gcr.io/pixo-bootstrap/docs-docker-base:latest
 
-ARG	CACHEBREAKER=https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h
+ARG CACHEBREAKER=https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h
 
 WORKDIR	/build
 
-COPY	. .
+COPY . .
 
-RUN	doxygen -v	# confirm doxygen version from docs-docker-base
+RUN doxygen -v
 
-ADD	$CACHEBREAKER skipcache
+ADD $CACHEBREAKER skipcache
 
 # ensure the doxygen stuff is most up to date
-RUN	cd /build && \
+RUN cd /build && \
 	git submodule update --init --recursive && \
 	cd documentation/docs-doxygen && git pull origin main
 
-RUN	git fetch --tags
+RUN git fetch --tags
 
-#ADD	$CACHEBREAKER skipcache
-
-RUN	./documentation/build.sh && \
+RUN ./documentation/build.sh && \
 	eval "$(cat ./documentation/env.sh | grep "PROJECT_URL")" && \
 	mkdir -p /var/www/html && \
 	mv ./documentation/html /var/www/html/$PROJECT_URL
 	#mkdir -p /var/www/html/$PROJECT_URL && \
 	#cp -r ./documentation/html/* /var/www/html/$PROJECT_URL
-
-#ENTRYPOINT ["/docker-entrypoint.sh"]
-#CMD	["nginx", "-g", "daemon off;"]
-
-
