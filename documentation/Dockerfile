@@ -3,8 +3,6 @@ FROM gcr.io/pixo-bootstrap/docs-docker-base:latest as builder
 
 WORKDIR	/build
 
-COPY /etc/nginx/nginx.conf ./nginx.conf
-
 COPY . .
 
 RUN doxygen -v
@@ -23,7 +21,9 @@ FROM nginx:1.27.1-alpine3.20
 
 RUN rm -v /etc/nginx/conf.d/default.conf
 
-COPY --from=builder /build/nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder /build/documentation/docs-doxygen/nginx/nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder /build/documentation/docs-doxygen/nginx/errors /var/www/errors
+
 COPY --from=builder /build/documentation/env.sh ./env.sh
 COPY --from=builder /build/documentation/html /tmp/html
 
