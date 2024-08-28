@@ -25,4 +25,4 @@ COPY --from=builder /build/documentation/html /tmp
 
 RUN eval "$(cat ./env.sh | grep "PROJECT_URL")" && \
 	mkdir -p /var/www/html && \
-	mv /tmp/html /var/www/html/$PROJECT_URL
+	mv /tmp/html/ /var/www/html/$PROJECT_URL
