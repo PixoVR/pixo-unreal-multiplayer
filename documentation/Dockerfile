@@ -1,5 +1,5 @@
 
-FROM gcr.io/pixo-bootstrap/docs-docker-base:latest
+FROM gcr.io/pixo-bootstrap/docs-docker-base:latest as builder
 
 ARG CACHEBREAKER=https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h
 
