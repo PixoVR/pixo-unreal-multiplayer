@@ -7,8 +7,7 @@ COPY . .
 
 RUN doxygen -v
 
-RUN cd /build; \
-	git submodule update --init --recursive; \
+RUN git submodule update --init --recursive; \
 	cd documentation/docs-doxygen; \
   git pull origin main
 
