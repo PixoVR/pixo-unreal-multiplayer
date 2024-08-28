@@ -21,7 +21,7 @@ FROM nginx:1.27.1-alpine3.20
 RUN rm -v /etc/nginx/conf.d/default.conf
 
 COPY --from=builder /build/documentation/env.sh ./env.sh
-COPY --from=builder /build/documentation/html /tmp
+COPY --from=builder /build/documentation/html /tmp/html
 
 RUN eval "$(cat ./env.sh | grep "PROJECT_URL")" && \
 	mkdir -p /var/www/html && \
