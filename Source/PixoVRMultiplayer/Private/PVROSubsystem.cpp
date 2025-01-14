@@ -230,10 +230,13 @@ bool FPVROSubsystem::Shutdown()
 
 	WebSocket.Disconnect();
 
-	UPixoConfigSettings* ConfigSettings = FPixoConfigModule::Get().GetSettings();
-	if (ConfigSettings)
+	if (FPixoConfigModule::IsAvailable())
 	{
-		ConfigSettings->OnStaticSettingsChanged.Remove(SettingsChangedHandle);
+		UPixoConfigSettings* ConfigSettings = FPixoConfigModule::Get(true).GetSettings();
+		if (ConfigSettings)
+		{
+			ConfigSettings->OnStaticSettingsChanged.Remove(SettingsChangedHandle);
+		}
 	}
 
 	if (SessionInterface.IsValid())
