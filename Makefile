@@ -11,4 +11,3 @@ image:
 container:
 	@echo "Starting docs docker container..."
 	@docker run -it --rm ${TAG} -p 8080:443
-
