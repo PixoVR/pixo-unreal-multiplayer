@@ -290,6 +290,7 @@ void UAgonesComponent::Health(const FHealthDelegate SuccessDelegate, const FAgon
 
 			SuccessDelegate.ExecuteIfBound({});
 		});
+	UE_LOG(LogTemp, Error, TEXT("HEALTH PING!"));
 	Request->ProcessRequest();
 }
 
