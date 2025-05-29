@@ -111,7 +111,7 @@ public:
 	 * \brief HealthRateSeconds is the frequency to send Health calls. Value of 0 will disable auto health calls.
 	 */
 	UPROPERTY(EditAnywhere, Category = Agones, Config)
-	float HealthRateSeconds = 10.f;
+	float HealthRateSeconds = 1.f;
 
 	/**
 	 * \brief bDisableAutoConnect will stop the component auto connecting (calling GamesServer and Ready).
