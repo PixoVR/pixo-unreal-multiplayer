@@ -16,7 +16,7 @@ RUN git fetch --tags
 RUN ./documentation/build.sh
 
 
-FROM nginx:1.27.4-alpine-slim
+FROM nginx:1.28.2-alpine-slim
 
 RUN rm -v /etc/nginx/conf.d/default.conf
 
